@@ -555,6 +555,24 @@
 #groupSizeControl:not(.hidden){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 #groupSizeControl label{font-size:19px;font-weight:700;color:#fff}
 #groupSizeSelect{min-height:48px;min-width:104px;border:1px solid #9e80aa;border-radius:12px;background:#281b34;color:#fff;padding:8px 12px;font:700 20px 'Assistant',Arial,sans-serif}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style>:root{color-scheme:dark;--bg:#17101e;--panel:#251c2d;--ink:#f8efec;--muted:#bcadbf;--line:#49374d;--accent:#efab96;--gold:#dcbf91}
 html{background:var(--bg);font-size:16px}
@@ -611,6 +629,24 @@ body>main{max-width:540px;padding:5px 20px max(16px,env(safe-area-inset-bottom))
 @media(max-height:740px){.brand-hero{padding-top:12px}.brand-hero h1{font-size:51px;margin-top:2px}.deck-art{height:174px;margin-top:0;margin-bottom:0;transform:scale(.8);transform-origin:center center}.deck-art>*{margin-top:-12px}.setup-progress{margin-bottom:13px}.step-heading{margin-bottom:14px}.setup-bottom{padding-top:16px}.bottom-suits{display:none}#screenSetup .setup-mode-btn{height:117px}.brand-rule{font-size:16px}.setup-shell{padding-top:8px}.step-heading p{font-size:16px}#screenSetup[data-step-active="2"] .brand-hero,#screenSetup[data-step-active="3"] .brand-hero{padding-top:2px}#screenSetup[data-step-active="2"] .deck-art,#screenSetup[data-step-active="3"] .deck-art{display:none}#screenSetup[data-step-active="2"] .setup-progress,#screenSetup[data-step-active="3"] .setup-progress{margin-top:20px}#viewGame{gap:10px}.card-emblem{width:75px;height:75px;font-size:52px;margin-bottom:20px}.flip-card-front{padding:20px}.mission-content{padding:12px 0}#revealedTouchAction{font-size:21px}#revealedStripAction{font-size:16px}}
 @media(max-height:590px){.deck-art{display:none}.brand-hero{padding-top:10px}.setup-progress{margin-top:17px}.setup-shell{padding-bottom:12px}.brand-rule{display:none}.setup-bottom{padding-top:18px}#viewGame{overflow-y:auto;display:flex}#viewGame>div:nth-child(2){flex:none;height:350px}#mainAppHeader{min-height:58px}#timerCard{position:sticky;bottom:0;background:#17101ef5;padding-bottom:5px}.setup-scroll{flex:none}.setup-shell{gap:10px}.card-emblem{width:56px;height:56px;font-size:40px;margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style>
 /* Keep the primary action within thumb reach while the setup content scrolls. */
@@ -618,6 +654,24 @@ body>main{max-width:540px;padding:5px 20px max(16px,env(safe-area-inset-bottom))
 @media(min-width:700px){.setup-scroll{justify-content:flex-start;padding-top:max(0px,calc((100dvh - 830px)/2))}.setup-shell{height:100dvh;min-height:0}}
 @media(max-height:740px){.deck-art{height:135px;transform:scale(.64)}.deck-art>*{margin-top:-25px}.brand-hero{padding-top:6px}.brand-hero h1{font-size:46px}.step-heading{margin-bottom:12px}.step-heading h2{font-size:23px}.setup-progress{margin-bottom:10px}.subtle-note{margin-top:8px}.setup-bottom{padding-top:8px}.text-link{margin-top:3px;min-height:35px}.primary-button{min-height:52px}}
 @media(max-height:590px){.setup-scroll{flex:1}.setup-shell{gap:0}.setup-progress{margin-top:12px}}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style><style>
 /* Higher contrast surfaces and a prominent player heading on both card faces. */
 :root{--bg:#170f20;--panel:#332440;--ink:#fff;--muted:#e3d6e9;--line:#8b6c96;--accent:#ffd3ad;--gold:#ffe1ac}
@@ -685,6 +739,24 @@ body{color:#fff}
 #missionEditModal label{color:#f5e8fa}
 @media(max-width:380px){.card-player-heading #activePlayerName,.card-player-heading #revealedPlayerName{font-size:30px}#revealedTouchAction{font-size:22px}.flip-card-back .card-meta-row{gap:5px}.flip-card-back .card-meta-row>div:last-child{max-width:76%}#revealedStripAction{font-size:17px}}
 @media(max-height:740px){.flip-card-front .card-player-heading,.flip-card-back .card-player-heading{padding:7px 10px}.card-player-heading #activePlayerName,.card-player-heading #revealedPlayerName{font-size:30px}.card-emblem{width:54px;height:54px;font-size:40px;margin-bottom:18px}.flip-card-front .inline-block{margin-top:12px}.mission-content{padding-top:12px;padding-bottom:10px}}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style id="readability-and-menu">
 /* Readable mobile type and clearly labelled navigation. */
@@ -764,6 +836,24 @@ body{color:#fff}
 }
 @media(max-height:740px){.eyebrow{font-size:20px}.brand-rule{font-size:18px}.step-heading p{font-size:18px}.bottom-suits{display:block;font-size:22px;padding-top:9px}.setup-bottom{padding-top:10px}.setup-step{margin-top:10px}}
 @media(max-height:590px){.brand-rule{display:flex}.bottom-suits{display:none}.setup-bottom{padding-top:8px}}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style>
 /* Compact, high-contrast hamburger buttons. */
@@ -771,6 +861,24 @@ body{color:#fff}
 #openDrawerFromSetupBtn svg,#openDrawerBtn svg{width:26px;height:26px;stroke-width:2.2}
 #headerModeDropdown{right:-58px}
 @media(max-width:380px){#headerModeDropdown{right:-55px}}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style id="compact-phone-game">
 /* Compact game layout: reserve the viewport for the card and timer. */
@@ -828,6 +936,24 @@ body>main{padding:0 12px max(8px,env(safe-area-inset-bottom));max-height:none}
  .card-player-heading>span{font-size:18px}.card-player-heading #activePlayerName,.card-player-heading #revealedPlayerName{font-size:24px}
  #timerCard{position:static;padding:0;min-height:48px}
 }
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 
 <style id="compact-setup-fields">
@@ -853,10 +979,46 @@ body>main{padding:0 12px max(8px,env(safe-area-inset-bottom));max-height:none}
  #screenSetup:is([data-step-active="2"],[data-step-active="3"]) .step-heading{margin-bottom:12px}
  #screenSetup:is([data-step-active="2"],[data-step-active="3"]) .step-heading p{font-size:17px;line-height:1.35;margin-top:6px}
 }
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style>
 #revealedTouchAction .mission-song-link{color:#64256f;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font:inherit;border-radius:3px}
 #revealedTouchAction .mission-song-link:focus-visible{outline:3px solid #64256f;outline-offset:3px}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 
 <style id="offline-music-style">
@@ -869,6 +1031,24 @@ body>main{padding:0 12px max(8px,env(safe-area-inset-bottom));max-height:none}
 .music-panel>p{margin-bottom:12px}.music-file-row{padding:14px 0;border-top:1px solid #74536e}.music-file-row strong{display:block;text-align:left;font-size:19px;color:#ffe0ad}.music-file-status{font-size:16px;color:#ded0e6;overflow-wrap:anywhere;margin:5px 0 9px}
 .music-file-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.music-file-controls a{color:#ffe0ad;font-size:16px;padding:8px 0}.music-upload-button{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 13px;background:#ffddb2;border-radius:12px;color:#29172f;font-weight:700;cursor:pointer}.music-upload-button:focus-within{outline:3px solid #fff;outline-offset:3px}.music-file-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.music-file-controls button{min-height:44px;border:1px solid #ad8caa;border-radius:12px;padding:7px 12px;color:#ffe3ee}
 #exportMusicGame{width:100%;min-height:48px;margin-top:12px;background:#ffddb2;color:#29172f;border-radius:12px;font-size:17px;font-weight:700}#exportMusicGame:disabled{opacity:.45;cursor:default}#musicLoadCount{font-size:16px;text-align:center;margin-top:10px}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
 <style id="english-layout">
 html[lang="en"] .text-right,html[lang="en"] .mission-content>div:nth-child(2){text-align:left!important}
@@ -877,8 +1057,44 @@ html[lang="en"] .setup-player-input{direction:auto;text-align:left}
 html[lang="en"] #drawerPanel{direction:ltr}
 html[lang="en"] #timerToggleBtn{font-size:16px}
 html[lang="en"] #missionSongTitle{text-align:left}
+
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
 </style>
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><style>#drawerNavMissionManager,#viewMissionManager,#editMissionModal,#exportMusicGame{display:none!important}</style></head>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><style>#drawerNavMissionManager,#viewMissionManager,#editMissionModal,#exportMusicGame{display:none!important}
+/* Keep mobile controls within the available viewport; allow scrolling on short screens. */
+body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+#viewGame{display:grid;grid-template-rows:auto minmax(260px,1fr) auto auto;flex:1 0 auto;height:100%;min-height:390px;gap:8px;overflow:visible;align-content:start;}
+#viewGame>div:nth-child(2){height:100%;min-height:0;padding:4px 3px 8px;}
+#cardDeckElement{height:100%;max-height:560px!important;}
+#timerCard{flex-wrap:nowrap;min-height:54px;padding:4px 0;position:relative;z-index:2;}
+.flip-card-back .mission-content{overflow-y:auto;overscroll-behavior:contain;}
+@media(max-width:699px){
+ #viewGame{grid-template-rows:auto minmax(260px,min(560px,calc(100svh - 210px))) auto auto;}
+ .flip-card-front .card-emblem{width:58px;height:58px;font-size:42px;margin-bottom:14px;}
+ .flip-card-front .inline-block{margin-top:12px;}
+}
+@media(max-height:500px){
+ #viewGame{height:auto;min-height:390px;}
+ #timerCard{position:sticky;bottom:0;background:#17101e;padding:8px 0;}
+}
+
+</style></head>
 <body class="flex flex-col h-[100dvh] max-h-[100dvh] antialiased overflow-hidden text-stone-900">
 
   <!-- ========================================== -->
