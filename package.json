@@ -1,6 +1,6 @@
 {
   "name": "friction-online",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,7 @@
     "check": "node scripts/check-client.mjs && node scripts/check-integration.cjs"
   },
   "dependencies": {
-    "nodemailer": "^7.0.0"
+    "nodemailer": "^7.0.0",
+    "@libsql/client": "^0.15.0"
   }
 }
