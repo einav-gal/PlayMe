@@ -44,7 +44,7 @@ export async function createApplication(config){
   for(const row of rows){const task=all.find(t=>t.id===row.id);if(!task)continue;const update=JSON.parse(row.json);Object.assign(task,update);if(update.english)b.translations[task.touchAction]=update.english;else delete b.translations[task.touchAction];delete task.english;}
   return b;
  }
- async function settings(){const row=await db.prepare('SELECT json FROM settings WHERE id=?').get('game');return row?JSON.parse(row.json):defaultSettings(admin);}
+ async function settings(){const row=await db.prepare('SELECT json FROM settings WHERE id=?').get('game');const cfg=row?JSON.parse(row.json):defaultSettings(admin);if([`mailto:${admin}?subject=FRICTION`,'mailto:einav@moondigital.co.il?subject=FRICTION'].includes(cfg.purchaseUrl))cfg.purchaseUrl=defaultSettings(admin).purchaseUrl;return cfg;}
  async function getGame(email){const row=(await db.prepare('SELECT state FROM games WHERE email=?').get(email));return row?JSON.parse(row.state):null;}
  async function saveGame(email,state,store=db){(await store.prepare('INSERT INTO games(email,state,updated) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET state=excluded.state,updated=excluded.updated').run(email,JSON.stringify(state),now()));}
  function response(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj));}

@@ -7,7 +7,7 @@ export function startGame(input,catalog=['oil','ice','blindfold','silk','whip','
  const {mode,players,roles,equipment}=input;
  if(!['couple','foursome','group'].includes(mode)||!Array.isArray(players))throw new GameError('הרכב המשתתפים אינו תקין.');
  const n=players.length;
- if(mode==='couple'?n!==2:mode==='foursome'?n!==4:n<5||n>8)throw new GameError('מספר המשתתפים אינו מתאים להרכב.');
+ if(mode==='couple'?n!==2:mode==='foursome'?n!==4:n<3||n>8)throw new GameError('מספר המשתתפים אינו מתאים להרכב.');
  if(!players.every(p=>typeof p==='string'&&p.trim().length>0&&p.length<=50)||!Array.isArray(roles)||roles.length!==n||!roles.every(r=>['any','male','female'].includes(r)))throw new GameError('בדקו את שמות המשתתפים ואת ההתאמות.');
  return {id:randomUUID(),revision:1,mode,players:players.map(p=>p.trim()),roles,equipment:Object.fromEntries(catalog.map(e=>[e.key,e.enabled&&equipment?.[e.key]===true])),phase:1,round:1,turn:0,card:null,complete:false,used:[],last:'',lastPlayer:[],lastDraw:[],sequence:0,remaining:null};
 }

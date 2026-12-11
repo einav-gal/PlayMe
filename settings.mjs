@@ -2,7 +2,7 @@ export const flattenBank=b=>[...Object.entries(b.pools).flatMap(([phase,suits])=
 export function defaultSettings(email){return {
  equipment:[['oil','שמן עיסוי','🧴'],['ice','קרח','🧊'],['blindfold','כיסוי עיניים','🙈'],['silk','צעיפים / נוצות','🪶'],['whip','שוט','〰'],['toys','צעצועים','🧩'],['vibrators','ויברטורים','〰️'],['chaser','צ׳ייסרים ואלכוהול','🥂']].map(([key,label,icon])=>({key,label,english:'',icon,enabled:true})),
  demoIds:['collection_v3_mirror','requested_v21_embarrassing_story','collection_v3_back_breath','collection_v3_slowdance','collection_v3_kiss','collection_v3_scarf_flow'],
- purchaseUrl:`mailto:${email}?subject=FRICTION`,eventChance:[30,40,50],restoreChance:[0,8,10]
+ purchaseUrl:'mailto:friction.game.me@gmail.com?subject=FRICTION',eventChance:[30,40,50],restoreChance:[0,8,10]
 };}
 export function validateSettings(input,bank){
  const fail=()=>{throw new Error('בדקו את הציוד, שש משימות הטעימה וההסתברויות.');};

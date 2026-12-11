@@ -45,3 +45,5 @@ test('public preview exposes only six curated tasks; settings are authenticated,
   assert.equal((await request('/api/admin/settings',cfg,headers)).status,200);
  }finally{await new Promise(r=>app.close(r));}
 });
+
+test('group limits are three to eight while couple and foursome remain fixed',()=>{for(const n of [2,9])assert.throws(()=>startGame({mode:'group',players:Array(n).fill('P'),roles:Array(n).fill('any')}));for(const n of [3,4,8])assert.equal(startGame({mode:'group',players:Array(n).fill('P'),roles:Array(n).fill('any')}).players.length,n);assert.equal(defaultSettings('old@example.com').purchaseUrl,'mailto:friction.game.me@gmail.com?subject=FRICTION');});

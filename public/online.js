@@ -59,6 +59,7 @@ window.addEventListener('load',async()=>{
  localStorage.removeItem('friction_missions_pool');localStorage.removeItem('friction_picture_pool');
  const edit=document.createElement('a');edit.href='/missions';edit.textContent=gateText('עריכת משימות למשחק שלי','Edit my tasks');edit.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(edit);
  const nav=document.createElement('a');nav.href='/';nav.textContent='החשבון שלי';nav.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(nav);
+ const contact=document.createElement('a');contact.href='mailto:friction.game.me@gmail.com';contact.textContent=gateText('יצירת קשר','Contact us');contact.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(contact);
  await recoverOnline();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 });
