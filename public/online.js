@@ -79,12 +79,17 @@ async function loadOnlineEquipment(){
 function renderSurprise(s){
  if(!s.event)return;
  if(isTimerRunning)toggleTimer();
- const restore=s.event.type==='restore';
- document.getElementById('surpriseTitle').textContent=gateText(restore?'אפשר להחזיר פריט':'מה בוחרים הפעם?',restore?'Put an item back on':'What will you choose?');
- document.getElementById('surprisePlayer').textContent=s.players[s.turn];
- document.getElementById('surpriseHint').textContent=restore?gateText(s.removedCounts[s.turn]===1?'אפשר להחזיר את הפריט שהסרתם.':'החזירו פריט לבוש, אבל לא את האחרון שהורדתם.',s.removedCounts[s.turn]===1?'You may put your removed item back on.':'Put back an item, but not the last one you removed.'):gateText('לבחירתכם. אפשר תמיד לדלג.','Your choice. You can always skip.');
+ const type=s.event.type,restore=type==='restore',actor=s.event.pending?.[0]??s.turn;
+ const all=(s.event.targets?.length||1)>1;
+ const titles={restore:['אפשר להחזיר פריט','Put an item back on'],remove:['פריט אחד פחות','One item less'],shot:['רגע לצ׳ייסר או באמפ','Time for a shot or bump'],choice:['מה בוחרים הפעם?','What will you choose?']};
+ document.getElementById('surpriseTitle').textContent=gateText(...(titles[type]||titles.choice));
+ document.getElementById('surprisePlayer').textContent=all?gateText('הפתעה לכולם · עכשיו '+s.players[actor],'A surprise for everyone · Now '+s.players[actor]):s.players[actor];
+ document.getElementById('surpriseHint').textContent=restore?gateText(s.removedCounts[actor]===1?'אפשר להחזיר את הפריט שהסרתם.':'החזירו פריט לבוש, אבל לא את האחרון שהורדתם.',s.removedCounts[actor]===1?'You may put your removed item back on.':'Put back an item, but not the last one you removed.'):all?gateText('כל אחד בוחר לעצמו. אפשר גם לדלג. נותרו '+s.event.pending.length+' משתתפים.','Each person chooses for themselves and can skip. '+s.event.pending.length+' players remaining.'):gateText('רק אם מתאים לכם. אפשר תמיד לדלג.','Only if you feel comfortable. You can always skip.');
  const box=document.getElementById('surpriseChoices');box.replaceChildren();
- const choices=restore?[['restore','להחזיר פריט לבוש','Put an item back on']]:[['remove','להסיר פריט לבוש','Remove an item'],...(s.equipment.chaser?[['shot','לקחת צ׳ייסר','Have a shot']]:[])];
+ const choices=[];
+ if(restore)choices.push(['restore','להחזיר פריט לבוש','Put an item back on']);
+ if(type==='choice'||type==='remove')choices.push(['remove','להסיר פריט לבוש','Remove an item']);
+ if((type==='choice'||type==='shot')&&s.equipment.chaser)choices.push(['shot','צ׳ייסר או באמפ','Shot or bump']);
  choices.push(['skip','לדלג','Skip']);
  for(const [choice,he,en] of choices){const b=document.createElement('button');b.textContent=gateText(he,en);b.style.cssText='display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;background:#efd3a6;color:#29172b;font-size:19px;font-weight:700';b.onclick=()=>onlineAction('event',undefined,choice);box.append(b);}
  document.getElementById('chaserBreakModal').classList.remove('hidden');

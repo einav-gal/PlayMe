@@ -1,9 +1,18 @@
-const $=id=>document.getElementById(id);let language=localStorage.getItem('friction_language')==='en'?'en':'he',data,players=[],index=0,seconds=0,deadline=0,tick=null,audioContext,started=false;
+// Plan two surprises once per preview; their recipients are always different.
+function planDemoSurprises(playerCount, random = Math.random) {
+ const first = Math.floor(random() * playerCount);
+ const second = (first + 1 + Math.floor(random() * (playerCount - 1))) % playerCount;
+ return [
+  {type:'shot', after:1 + Math.floor(random() * 2), actor:first, shown:false},
+  {type:'clothing', after:3 + Math.floor(random() * 3), actor:second, shown:false}
+ ];
+}
+const $=id=>document.getElementById(id);let language=localStorage.getItem('friction_language')==='en'?'en':'he',data,players=[],index=0,seconds=0,deadline=0,tick=null,audioContext,started=false,surprises=[],activeSurprise=null;
 const tr=(he,en)=>language==='en'?en:he;
 const labels={previewLabel:['טעימה מהמשחק · 18+','Game preview · 18+'],welcome:['קצת מכל שלב.','A taste of every stage.'],intro:['שש משימות, שלושה שלבים. בלי הרשמה. אפשר לדלג על כל משימה.','Six tasks, three stages. No sign-up. You can skip any task.'],modeLabel:['איך משחקים?','How are you playing?'],countLabel:['מספר המשתתפים','Number of players'],adultLabel:['כולנו בני 18 ומעלה ומשתתפים מרצון.','We are all 18 or older and participating willingly.'],start:['מתחילים את הטעימה','Start preview'],frontTitle:['הקלף הבא שלכם.','Your next card.'],reveal:['מגלים את המשימה','Reveal the task'],next:['המשימה הבאה','Next task'],skip:['דילוג','Skip'],continue:['ממשיכים','Continue'],skipStage:['דלגו על השלב','Skip this stage'],finishTitle:['זו רק ההתחלה.','This is just the beginning.'],finishText:['רוצים את הערב המלא? פתחו גישה לכל שלבי המשחק.','Want the full evening? Get access to all stages of the game.'],purchase:['לרכישת המשחק','Get the full game'],contact:['יצירת קשר','Contact us'],login:['כבר יש לי קוד','I already have a code'],restart:['לטעימה נוספת מאותן משימות','Replay the same preview tasks']};
-function translate(){document.documentElement.lang=language;document.documentElement.dir=language==='en'?'ltr':'rtl';$('language').textContent=tr('English','עברית');for(const [id,v] of Object.entries(labels))$(id).textContent=tr(...v);$('mode').options[0].textContent=tr('זוג','Couple');$('mode').options[1].textContent=tr('קבוצה','Group');timerLabel();if(started&&!$('play').classList.contains('hidden'))renderCard();if(!$('transition').classList.contains('hidden'))stageIntro();}
+function translate(){document.documentElement.lang=language;document.documentElement.dir=language==='en'?'ltr':'rtl';$('language').textContent=tr('English','עברית');for(const [id,v] of Object.entries(labels))$(id).textContent=tr(...v);$('mode').options[0].textContent=tr('זוג','Couple');$('mode').options[1].textContent=tr('קבוצה','Group');timerLabel();if(started&&!$('play').classList.contains('hidden'))renderCard();if(!$('transition').classList.contains('hidden'))stageIntro();if(activeSurprise)renderSurprise();}
 function names(){const old=[...$('names').querySelectorAll('input')].map(x=>x.value),roles=[...$('names').querySelectorAll('select')].map(x=>x.value);$('names').replaceChildren();const n=$('mode').value==='couple'?2:Number($('count').value);$('demoCountControl').classList.toggle('hidden',n===2);$('countMinus').disabled=n<=3;$('countPlus').disabled=n>=8;$('countLabel').classList.toggle('hidden',n===2);for(let i=0;i<n;i++){const row=document.createElement('div');row.className='name-row';const input=document.createElement('input');input.placeholder=tr(`משתתף ${i+1}`,`Player ${i+1}`);input.setAttribute('aria-label',input.placeholder);input.maxLength=50;input.required=true;input.value=old[i]||'';const role=document.createElement('select');role.setAttribute('aria-label',tr('התאמת המשימות','Task matching'));for(const [value,he,en] of [['any','לכולם','Any'],['male','גבר','Man'],['female','אישה','Woman']]){const o=document.createElement('option');o.value=value;o.textContent=tr(he,en);role.append(o);}role.value=roles[i]||'any';row.append(input,role);if(n!==2){const remove=document.createElement('button');remove.type='button';remove.className='remove-player';remove.textContent='×';remove.setAttribute('aria-label',tr(`הסרת משתתף ${i+1}`,`Remove player ${i+1}`));remove.disabled=n<=3;remove.onclick=()=>{row.remove();$('count').value=String(n-1);names();};row.append(remove);}$('names').append(row);}}
-function panel(id){for(const p of ['setup','play','transition','finish'])$(p).classList.toggle('hidden',p!==id);window.scrollTo(0,0);}
+function panel(id){for(const p of ['setup','play','transition','finish','surprise'])$(p).classList.toggle('hidden',p!==id);window.scrollTo(0,0);}
 function stageIntro(){pause();panel('transition');const stage=Math.floor(index/2)+1;$('transitionTitle').textContent=tr(`טעימה משלב ${stage}`,`A taste of stage ${stage}`);$('transitionText').textContent=tr('שתי משימות מהשלב הבא. ממשיכים רק אם מתאים לכולם.','Two tasks from the next stage. Continue only if everyone is comfortable.');}
 function finish(){pause();panel('finish');}
 function show(){pause();if(index>=6){finish();return;}seconds=data.missions[index].durationSec||60;panel('play');$('front').classList.remove('hidden');$('back').classList.add('hidden');$('timer').disabled=true;renderCard();updateTime();}
@@ -27,9 +36,27 @@ function timerLabel(){$('timer').textContent=tick?tr('השהיה','Pause'):tr('�
 function pause(){if(tick){seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));clearInterval(tick);tick=null;}timerLabel();}
 function beep(){try{const c=audioContext;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.5);o.start();o.stop(c.currentTime+.5);}catch{}}
 $('timer').onclick=()=>{if(tick){pause();return;}if(!seconds)seconds=data.missions[index].durationSec||60;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();}catch{}deadline=Date.now()+seconds*1000;tick=setInterval(()=>{seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));updateTime();if(!seconds){clearInterval(tick);tick=null;timerLabel();beep();$('status').textContent=tr('הזמן הסתיים. אפשר להמשיך.','Time is up. You can continue.');}},200);timerLabel();};
-function advance(){pause();index++;$('status').textContent='';if(index>=6)finish();else if(index%2===0)stageIntro();else show();}
-$('reveal').onclick=()=>{$('front').classList.add('hidden');$('back').classList.remove('hidden');$('timer').disabled=false;};$('next').onclick=advance;$('skip').onclick=advance;$('continue').onclick=show;$('skipStage').onclick=()=>{index+=2;if(index>=6)finish();else stageIntro();};$('restart').onclick=()=>{pause();started=false;index=0;panel('setup');};$('countMinus').onclick=()=>{if(Number($('count').value)>3){$('count').value=String(Number($('count').value)-1);names();}};$('countPlus').onclick=()=>{if(Number($('count').value)<8){$('count').value=String(Number($('count').value)+1);names();}};$('mode').onchange=names;$('count').onchange=names;
+function renderSurprise(){
+ const event=activeSurprise;if(!event)return;
+ $('surprisePlayer').textContent=players[event.actor].name;
+ $('surpriseIcon').textContent=event.type==='shot'?'🥂':'✦';
+ $('surpriseTitle').textContent=event.type==='shot'?tr('רגע לצ׳ייסר','Time for a shot'):tr('פריט אחד פחות','One item less');
+ $('surpriseText').textContent=event.type==='shot'?tr('מזגו לעצמכם צ׳ייסר והרימו לחיים. אפשר גם משקה ללא אלכוהול.','Pour yourself a shot and raise a toast. A non-alcoholic drink works too.'):tr('הסירו פריט לבוש אחד לבחירתכם, רק אם מתאים לכם.','Remove one item of clothing of your choice, only if you feel comfortable.');
+ $('surpriseDone').textContent=tr('ממשיכים','Continue');
+ $('surpriseSkip').textContent=tr('הפעם מדלגים','Skip this time');
+}
+function proceed(){
+ pause();
+ const event=surprises.find(e=>!e.shown&&index>=e.after);
+ if(event){activeSurprise=event;event.shown=true;panel('surprise');renderSurprise();$('surpriseDone').focus();return;}
+ activeSurprise=null;
+ if(index>=6)finish();else if(index%2===0)stageIntro();else show();
+}
+function closeSurprise(){if(!activeSurprise)return;activeSurprise=null;proceed();}
+$('surpriseDone').onclick=closeSurprise;$('surpriseSkip').onclick=closeSurprise;
+function advance(){pause();index++;$('status').textContent='';proceed();}
+$('reveal').onclick=()=>{$('front').classList.add('hidden');$('back').classList.remove('hidden');$('timer').disabled=false;};$('next').onclick=advance;$('skip').onclick=advance;$('continue').onclick=show;$('skipStage').onclick=()=>{index+=2;proceed();};$('restart').onclick=()=>{pause();started=false;index=0;surprises=[];activeSurprise=null;panel('setup');};$('countMinus').onclick=()=>{if(Number($('count').value)>3){$('count').value=String(Number($('count').value)-1);names();}};$('countPlus').onclick=()=>{if(Number($('count').value)<8){$('count').value=String(Number($('count').value)+1);names();}};$('mode').onchange=names;$('count').onchange=names;
 $('language').onclick=()=>{language=language==='he'?'en':'he';translate();if(!started)names();};
-$('setupForm').onsubmit=e=>{e.preventDefault();if(!data||!$('adult').checked)return;players=[...$('names').children].map(r=>({name:r.querySelector('input').value.trim(),role:r.querySelector('select').value}));if(players.some(p=>!p.name))return;started=true;index=0;show();};
+$('setupForm').onsubmit=e=>{e.preventDefault();if(!data||!$('adult').checked)return;players=[...$('names').children].map(r=>({name:r.querySelector('input').value.trim(),role:r.querySelector('select').value}));if(players.some(p=>!p.name))return;started=true;index=0;surprises=planDemoSurprises(players.length);activeSurprise=null;show();};
 translate();names();
 (async()=>{try{const r=await fetch('/api/demo',{cache:'no-store'});if(!r.ok)throw 0;data=await r.json();if(data.missions.length!==6)throw 0;$('purchase').href=data.purchaseUrl;$('start').disabled=false;}catch{$('status').textContent=tr('לא ניתן לטעון את הטעימה. רעננו את העמוד ונסו שוב.','Could not load the preview. Refresh and try again.');}})();

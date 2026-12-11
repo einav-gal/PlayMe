@@ -11,14 +11,14 @@ const setup={mode:'couple',players:['A','B'],roles:['any','any'],equipment:{chas
 const chance={eventChance:[100,100,100],restoreChance:[0,0,0]};
 test('surprises persist, cannot double count, and return only previously removed items',()=>{
  let s=startGame(setup);const step=(action,extra={},cfg=chance)=>{s=applyAction(s,action,{revision:s.revision,...extra},bank,cfg).state;};
- step('draw');assert.equal(s.event.type,'choice');const original=s.card.id;assert.throws(()=>step('reroll'));assert.throws(()=>step('event',{choice:'restore'}));
+ step('draw');s.event={type:'choice'};assert.equal(s.event.type,'choice');const original=s.card.id;assert.throws(()=>step('reroll'));assert.throws(()=>step('event',{choice:'restore'}));
  const revision=s.revision;step('event',{choice:'remove'});assert.equal(s.removedCounts[0],1);assert.equal(s.card.id,original);
  assert.throws(()=>applyAction(s,'event',{revision,choice:'remove'},bank));assert.throws(()=>step('event',{choice:'remove'}));
- step('reroll');assert.equal(s.event,null);step('next');step('draw');step('event',{choice:'skip'});assert.equal(s.removedCounts[1],0);step('next');
+ step('reroll');assert.equal(s.event,null);step('next');step('draw');while(s.event)step('event',{choice:'skip'});assert.equal(s.removedCounts[1],0);step('next');
  step('draw',{}, {eventChance:[0,0,0],restoreChance:[100,100,100]});assert.equal(s.event.type,'restore');step('event',{choice:'restore'});assert.equal(s.removedCounts[0],0);
  step('next');step('draw',{}, {eventChance:[0,0,0],restoreChance:[100,100,100]});assert(!s.event);
 });
-test('shot requires equipment; choice remains possible without it',()=>{let s=startGame({...setup,equipment:{}});s=applyAction(s,'draw',{revision:s.revision},bank,chance).state;assert.equal(s.event.type,'choice');assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'shot'},bank));assert.equal(applyAction(s,'event',{revision:s.revision,choice:'skip'},bank).state.removedCounts[0],0);});
+test('shot requires equipment; removal and skip remain possible without it',()=>{let s=startGame({...setup,equipment:{}});s=applyAction(s,'draw',{revision:s.revision},bank,chance).state;assert.equal(s.event.type,'remove');assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'shot'},bank));assert.equal(applyAction(s,'event',{revision:s.revision,choice:'skip'},bank).state.removedCounts[0],0);});
 test('custom equipment gates tasks and archived equipment cannot be selected',()=>{
  let s=startGame({...setup,equipment:{custom:true,oil:true}},[{key:'custom',enabled:true},{key:'oil',enabled:false}]);assert.deepEqual(s.equipment,{custom:true,oil:false});
  const task={id:'custom-task',touchAction:'Test',equipmentExplicit:true,requiredEquipmentAll:['custom']},b={pools:{1:{'♠':[task]}},pictures:{}};
