@@ -37,6 +37,7 @@ export function selectMission(state, bank, suit, value) {
       const equipmentAlternatives = mission.requiredEquipmentAny || [];
       if (equipmentAlternatives.length && !equipmentAlternatives.some(key => equipmentSettings[key])) return false;
 
+      if (mission.equipmentExplicit) return true;
       if (!equipmentSettings.oil) {
         if (mission.isOil || text.includes('שמן') || text.includes('בודי מסאז') || text.includes('בודי-מסאז') || text.includes('גלישה')) {
           return false;

@@ -3,6 +3,8 @@ import {mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 
 const schema = [
+ `CREATE TABLE IF NOT EXISTS settings(id TEXT PRIMARY KEY,json TEXT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS personal_overrides(email TEXT NOT NULL REFERENCES users(email),id TEXT NOT NULL,json TEXT NOT NULL,PRIMARY KEY(email,id))`,
  `CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,role TEXT NOT NULL DEFAULT 'player',active INTEGER NOT NULL DEFAULT 1,access_until INTEGER,access_hours INTEGER,created INTEGER NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY,digest TEXT NOT NULL,expires INTEGER NOT NULL,attempts INTEGER NOT NULL DEFAULT 0)`,
  `CREATE TABLE IF NOT EXISTS sessions(digest TEXT PRIMARY KEY,email TEXT NOT NULL REFERENCES users(email),csrf TEXT NOT NULL,expires INTEGER NOT NULL)`,

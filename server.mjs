@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes,randomInt,createHash,timingSafeEqual} from 'node:crypto';
 import {openStore} from './store.mjs';
 import {startGame,applyAction,publicState,GameError} from './game.mjs';
+import {defaultSettings,validateSettings,flattenBank} from './settings.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const token=()=>randomBytes(32).toString('base64url');
@@ -35,7 +36,15 @@ export async function createApplication(config){
  async function rate(key,max,window){const k=hash(key),r=(await db.prepare('SELECT * FROM limits WHERE key=?').get(k));if(!r||r.reset<now()){(await db.prepare('INSERT INTO limits(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=1,reset=excluded.reset').run(k,now()+window));return;}if(r.count>=max)throw new GameError('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',429);(await db.prepare('UPDATE limits SET count=count+1 WHERE key=?').run(k));}
  async function userFrom(req){const match=(req.headers.cookie||'').match(/(?:^|;\s*)friction_session=([A-Za-z0-9_-]{43})(?:;|$)/);if(!match)return null;const u=(await db.prepare('SELECT users.*,sessions.csrf,sessions.digest FROM sessions JOIN users USING(email) WHERE sessions.digest=? AND sessions.expires>? AND users.active=1').get(hash(match[1]),now()));return u||null;}
  function entitlement(u){return u?.role==='admin'||!!(u?.active&&(u.access_hours>0||u.access_until>now()));}
- async function bank(){const b=structuredClone(base);const all=[...Object.values(b.pools).flatMap(x=>Object.values(x).flat()),...Object.values(b.pictures).flat()];for(const row of (await db.prepare('SELECT * FROM overrides').all())){const task=all.find(t=>t.id===row.id);if(task){const update=JSON.parse(row.json);Object.assign(task,update);if(update.english)b.translations[task.touchAction]=update.english;else if(update.touchAction!==base.translations[task.touchAction])delete b.translations[task.touchAction];delete task.english;}}return b;}
+ function tasks(b){return [...Object.entries(b.pools).flatMap(([phase,suits])=>Object.entries(suits).flatMap(([suit,items])=>items.map(t=>({...t,phase:Number(phase),suit})))),...Object.entries(b.pictures).flatMap(([value,items])=>items.map(t=>({...t,phase:value==='10'?2:3,value})))];}
+ async function bank(email){
+  const b=structuredClone(base),all=[...Object.values(b.pools).flatMap(x=>Object.values(x).flat()),...Object.values(b.pictures).flat()];
+  const rows=await db.prepare('SELECT id,json FROM overrides').all();
+  if(email)rows.push(...await db.prepare('SELECT id,json FROM personal_overrides WHERE email=?').all(email));
+  for(const row of rows){const task=all.find(t=>t.id===row.id);if(!task)continue;const update=JSON.parse(row.json);Object.assign(task,update);if(update.english)b.translations[task.touchAction]=update.english;else delete b.translations[task.touchAction];delete task.english;}
+  return b;
+ }
+ async function settings(){const row=await db.prepare('SELECT json FROM settings WHERE id=?').get('game');return row?JSON.parse(row.json):defaultSettings(admin);}
  async function getGame(email){const row=(await db.prepare('SELECT state FROM games WHERE email=?').get(email));return row?JSON.parse(row.state):null;}
  async function saveGame(email,state,store=db){(await store.prepare('INSERT INTO games(email,state,updated) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET state=excluded.state,updated=excluded.updated').run(email,JSON.stringify(state),now()));}
  function response(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj));}
@@ -100,6 +109,11 @@ export async function createApplication(config){
     const sid=token(),csrf=token();await db.transaction(async tx=>{await tx.prepare('DELETE FROM codes WHERE email=?').run(email);await tx.prepare('DELETE FROM sessions WHERE email=?').run(email);await tx.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hash(sid),email,csrf,now()+7*86400000);});
     res.setHeader('Set-Cookie',cookie(sid,7*86400));await audit(email,'login');return response(res,200,{ok:true,csrf,role:u.role});
    }
+   if(path==='/api/demo'&&req.method==='GET'){
+    const cfg=await settings(),b=await bank(),all=flattenBank(b);
+    const missions=cfg.demoIds.map(id=>all.find(t=>t.id===id)).filter(Boolean).map(t=>({...t,stripAction:'',english:b.translations[t.touchAction]||''}));
+    return response(res,200,{missions,purchaseUrl:cfg.purchaseUrl});
+   }
    const u=await userFrom(req);
    if(path==='/api/session'&&req.method==='GET'){
     if(!u)return response(res,401,{error:'יש להתחבר כדי לשחק.'});
@@ -111,6 +125,12 @@ export async function createApplication(config){
     if(path==='/api/logout'&&req.method==='POST'){(await db.prepare('DELETE FROM sessions WHERE digest=?').run(u.digest));res.setHeader('Set-Cookie',cookie('',0));return response(res,200,{ok:true});}
     if(path.startsWith('/api/admin/')){
      if(u.role!=='admin')throw new GameError('אין הרשאת ניהול.',403);
+     if(path==='/api/admin/settings'&&req.method==='GET')return response(res,200,await settings());
+     if(path==='/api/admin/settings'&&req.method==='POST'){
+      let cfg;try{cfg=validateSettings(input,await bank());}catch(e){throw new GameError(e.message);}
+      await db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run('game',JSON.stringify(cfg));
+      await audit(u.email,'edit-settings');return response(res,200,{ok:true});
+     }
      if(path==='/api/admin/users'&&req.method==='GET')return response(res,200,{users:(await db.prepare('SELECT email,role,active,access_until,access_hours,created FROM users ORDER BY created DESC').all())});
      if(path==='/api/admin/access'&&req.method==='POST'){
       const email=normalizeEmail(input.email);if(!emailOK(email)||email===admin)throw new GameError('כתובת משתמש לא תקינה.');
@@ -141,29 +161,54 @@ export async function createApplication(config){
      if(path==='/api/admin/mission'&&req.method==='POST'){
       const all=[...Object.values(base.pools).flatMap(x=>Object.values(x).flat()),...Object.values(base.pictures).flat()];if(!all.some(t=>t.id===input.id))throw new GameError('משימה לא נמצאה.',404);
       if(typeof input.text!=='string'||!input.text.trim()||input.text.length>1500||typeof input.english!=='string'||input.english.length>2000||!Number.isInteger(input.seconds)||input.seconds<10||input.seconds>600)throw new GameError('בדקו את הניסוח ואת משך המשימה.');
-      const json=JSON.stringify({touchAction:input.text.trim(),english:input.english.trim(),durationSec:input.seconds,durationText:`⏱️ ${input.seconds} שניות`});(await db.prepare('INSERT INTO overrides VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run(input.id,json));await audit(u.email,'edit-mission',input.id);return response(res,200,{ok:true});
+      const oldOverride=await db.prepare('SELECT json FROM overrides WHERE id=?').get(input.id);
+      const previous=oldOverride?JSON.parse(oldOverride.json):{};
+      let equipmentUpdate={};
+      if(input.equipmentExplicit===false){const original=all.find(t=>t.id===input.id);equipmentUpdate={equipmentExplicit:false,requiredEquipmentAll:original.requiredEquipmentAll||[],requiredEquipmentAny:original.requiredEquipmentAny||[]};}
+      else if(input.requiredEquipmentAll!==undefined){
+       const keys=(await settings()).equipment.map(e=>e.key);
+       if(!Array.isArray(input.requiredEquipmentAll)||input.requiredEquipmentAll.length>40||input.requiredEquipmentAll.some(k=>!keys.includes(k)))throw new GameError('ציוד לא תקין.');
+       equipmentUpdate={requiredEquipmentAll:[...new Set(input.requiredEquipmentAll)],requiredEquipmentAny:[],equipmentExplicit:true};
+      }
+      const json=JSON.stringify({...previous,...equipmentUpdate,touchAction:input.text.trim(),english:input.english.trim(),durationSec:input.seconds,durationText:`⏱️ ${input.seconds} שניות`});(await db.prepare('INSERT INTO overrides VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run(input.id,json));await audit(u.email,'edit-mission',input.id);return response(res,200,{ok:true});
      }
      throw new GameError('פעולה לא נמצאה.',404);
     }
     if(!entitlement(u))throw new GameError('הגישה למשחק אינה פעילה. יש לפנות למארחת.',403);
-    if(path==='/api/game'&&req.method==='GET')return response(res,200,{state:publicState(await getGame(u.email),(await bank()).translations)});
+    if(path==='/api/personal/missions'&&req.method==='GET'){
+     const b=await bank(u.email),edited=new Set((await db.prepare('SELECT id FROM personal_overrides WHERE email=?').all(u.email)).map(r=>r.id));
+     return response(res,200,{missions:tasks(b).map(t=>({...t,english:b.translations[t.touchAction]||'',personal:edited.has(t.id)}))});
+    }
+    if(path==='/api/personal/mission'&&req.method==='POST'){
+     if(!tasks(base).some(t=>t.id===input.id))throw new GameError('משימה לא נמצאה.',404);
+     if(input.reset===true){await db.prepare('DELETE FROM personal_overrides WHERE email=? AND id=?').run(u.email,input.id);return response(res,200,{ok:true});}
+     if(typeof input.text!=='string'||!input.text.trim()||input.text.length>1500||typeof input.english!=='string'||input.english.length>2000||!Number.isInteger(input.seconds)||input.seconds<10||input.seconds>600)throw new GameError('בדקו את הניסוח ואת משך המשימה.');
+     const json=JSON.stringify({touchAction:input.text.trim(),english:input.english.trim(),durationSec:input.seconds,durationText:`⏱️ ${input.seconds} שניות`});
+     await db.prepare('INSERT INTO personal_overrides(email,id,json) VALUES(?,?,?) ON CONFLICT(email,id) DO UPDATE SET json=excluded.json').run(u.email,input.id,json);
+     return response(res,200,{ok:true});
+    }
+    if(path==='/api/equipment'&&req.method==='GET')return response(res,200,{equipment:(await settings()).equipment});
+    if(path==='/api/game'&&req.method==='GET')return response(res,200,{state:publicState(await getGame(u.email),(await bank(u.email)).translations)});
     if(path==='/api/game/timer'&&req.method==='POST'){
      const s=await getGame(u.email);if(s?.card?.id===input.cardId&&Number.isInteger(input.remaining)&&input.remaining>=0&&input.remaining<=600){s.remaining=input.remaining;await saveGame(u.email,s);}return response(res,200,{ok:true});
     }
     if(path==='/api/game/action'&&req.method==='POST'){
-     await rate('game:'+u.email,120,60000);let s=await getGame(u.email);const b=await bank();let message='',activateUntil=null;
+     await rate('game:'+u.email,120,60000);let s=await getGame(u.email);const b=await bank(u.email);const previousCardId=s?.card?.id;let message='',activateUntil=null;
      if(input.action==='start'){
-      s=startGame(input.setup||{});
+      s=startGame(input.setup||{},(await settings()).equipment);
       if(u.role!=='admin'&&u.access_hours>0){activateUntil=now()+u.access_hours*3600000;}
-     }else{if(!s)throw new GameError('יש להתחיל משחק.');({state:s,message}=applyAction(s,input.action,input,b));}
+     }else{if(!s)throw new GameError('יש להתחיל משחק.');const cfg=await settings();s.equipment=Object.fromEntries(cfg.equipment.map(e=>[e.key,e.enabled&&s.equipment[e.key]===true]));({state:s,message}=applyAction(s,input.action,input,b,cfg));}
+     if(s?.card&&s.card.id!==previousCardId){delete s.cardTranslations;s.cardTranslations=publicState(s,b.translations).translations;}
      await db.transaction(async tx=>{if(activateUntil!==null)await tx.prepare('UPDATE users SET access_until=?,access_hours=NULL WHERE email=?').run(activateUntil,u.email);await saveGame(u.email,s,tx);});return response(res,200,{state:publicState(s,b.translations),message});
     }
     throw new GameError('פעולה לא נמצאה.',404);
    }
    if(req.method!=='GET')throw new GameError('פעולה לא נתמכת.',405);
+   if(path==='/demo')return file(res,'demo.html');
    if(path==='/game'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'game.html');}
+   if(path==='/missions'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'missions.html');}
    if(path==='/admin'){if(!u||u.role!=='admin'){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'admin.html');}
-   const files={'/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
+   const files={'/demo.js':'demo.js','/demo.css':'demo.css','/admin-settings.js':'admin-settings.js','/missions.js':'missions.js','/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
    if(files[path])return file(res,files[path]);
    throw new GameError('העמוד לא נמצא.',404);
   }catch(e){if(!(e instanceof GameError))console.error('Request failed:',e.name);if(!res.headersSent)response(res,e.status||500,{error:e instanceof GameError?e.message:'אירעה תקלה. נסו שוב.'});else res.end();}

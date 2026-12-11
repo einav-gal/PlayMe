@@ -10,6 +10,7 @@ const origin='https://game.example';
 const secret=()=>randomBytes(32).toString('base64url');
 async function start(config){
  const result=await createApplication({origin,adminEmail:'owner@example.com',authMode:'access-key',...config});
+ const {defaultSettings}=await import('../settings.mjs');const cfg=defaultSettings('owner@example.com');cfg.eventChance=[0,0,0];cfg.restoreChance=[0,0,0];await result.db.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run('game',JSON.stringify(cfg));
  result.app.listen(0,'127.0.0.1');await once(result.app,'listening');
  return {...result,async call(path,data,auth={}){
   const r=await fetch(`http://127.0.0.1:${result.app.address().port}${path}`,{method:data?'POST':'GET',redirect:'manual',headers:{Origin:origin,...(data?{'Content-Type':'application/json'}:{}),...(auth.cookie?{Cookie:auth.cookie}:{}),...(auth.csrf?{'X-CSRF-Token':auth.csrf}:{})},body:data?JSON.stringify(data):undefined});
@@ -105,4 +106,50 @@ test('remote transactions roll back partial writes',async()=>{
   await assert.rejects(store.transaction(async tx=>{await tx.prepare('INSERT INTO users(email,created) VALUES(?,?)').run('rollback@example.com',Date.now());throw new Error('stop');}),/stop/);
   assert.equal(await store.prepare('SELECT * FROM users WHERE email=?').get('rollback@example.com'),undefined);
  }finally{store.close();remote.db.close();}
+});
+
+test('personal task edits are isolated, validated, resettable and persistent',async()=>{
+ const remote=remoteDouble(),adminKey=secret();let app=await start({store:{client:remote.client()},adminAccessKey:adminKey});
+ try{
+  const owner=await login(app,adminKey);
+  const grant=async email=>login(app,(await app.call('/api/admin/access',{email,hours:48},owner)).json.accessKey);
+  const alice=await grant('alice@example.com'),bob=await grant('bob@example.com');
+  const list=async auth=>(await app.call('/api/personal/missions',null,auth)).json.missions;
+  const task=(await list(alice))[0],edit={id:task.id,text:'A private task',english:'My task',seconds:75,email:'bob@example.com'};
+  assert.equal((await app.call('/api/personal/missions')).status,401);
+  assert.equal((await app.call('/api/personal/mission',edit,{cookie:alice.cookie})).status,403);
+  assert.equal((await app.call('/api/personal/mission',{...edit,seconds:0},alice)).status,400);
+  assert.equal((await app.call('/api/personal/mission',{...edit,id:'missing'},alice)).status,404);
+  assert.equal((await app.call('/api/personal/mission',edit,alice)).status,200);
+  assert.equal((await list(alice))[0].touchAction,edit.text);
+  assert.equal((await list(bob))[0].touchAction,task.touchAction);
+  assert.equal((await app.call('/api/admin/missions',null,owner)).json.missions[0].touchAction,task.touchAction);
+  await app.stop();app=await start({store:{client:remote.client()},adminAccessKey:adminKey});
+  assert.equal((await list(alice))[0].durationSec,75);
+  assert.equal((await list(alice))[0].personal,true);
+  await app.call('/api/admin/mission',{...edit,text:'Updated master'},owner);
+  assert.equal((await list(alice))[0].touchAction,edit.text);
+  await app.call('/api/personal/mission',{id:task.id,reset:true},alice);
+  assert.equal((await list(alice))[0].touchAction,'Updated master');
+  assert.equal((await list(alice))[0].personal,false);
+  await app.db.prepare('UPDATE users SET access_until=?,access_hours=NULL WHERE email=?').run(Date.now()-1,'alice@example.com');
+  assert.equal((await app.call('/api/personal/missions',null,alice)).status,403);
+  assert.equal((await app.call('/api/personal/mission',edit,alice)).status,403);
+ }finally{await app.stop();remote.db.close();}
+});
+
+test('draws use personal edits while an already open card remains unchanged',async()=>{
+ const adminKey=secret(),app=await start({adminAccessKey:adminKey});
+ try{
+  const owner=await login(app,adminKey);
+  const missions=(await app.call('/api/personal/missions',null,owner)).json.missions;
+  for(const m of missions)assert.equal((await app.call('/api/personal/mission',{id:m.id,text:'Personal draw marker',english:'Personal draw marker',seconds:75},owner)).status,200);
+  let result=await app.call('/api/game/action',{action:'start',setup:{mode:'couple',players:['A','B'],roles:['male','female'],equipment:{}}},owner);
+  result=await app.call('/api/game/action',{action:'draw',revision:result.json.state.revision},owner);
+  assert.equal(result.status,200);
+  assert.match(JSON.stringify(result.json.state),/Personal draw marker/);
+  const before=result.json.state;
+  for(const m of missions)await app.call('/api/personal/mission',{id:m.id,reset:true},owner);
+  assert.deepEqual((await app.call('/api/game',null,owner)).json.state,before);
+ }finally{await app.stop();}
 });

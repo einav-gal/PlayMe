@@ -27,23 +27,25 @@ function applyOnlineState(s){
  if(s.card){populateCardDetails(s.card);setTimerDuration(s.remaining??evaluateCardDetails(s.card).durationSeconds);document.getElementById('cardDeckElement').classList.add('flipped');isFlipped=true;}
  else {document.getElementById('cardDeckElement').classList.remove('flipped');isFlipped=false;}
  if(s.complete)triggerPhaseCompletionModal();
+ renderSurprise(s);
  if(typeof applyTranslations==='function')applyTranslations();
 }
 async function recoverOnline(){
  if(onlineBusy)return;onlineBusy=true;
  try{
   onlineSession=await onlineFetch('/api/session');if(!onlineSession.allowed){location.replace('/');return;}
+  await loadOnlineEquipment();
   const data=await onlineFetch('/api/game');applyOnlineState(data.state);onlineBlocked=false;onlineOverlay.style.display='none';
  }catch(e){if(e.status===401||e.status===403)location.replace('/');else blockOnline(e.status?e.message:undefined);}finally{onlineBusy=false;}
 }
-async function onlineAction(action,setup){
+async function onlineAction(action,setup,choice){
  if(onlineBusy||onlineBlocked)return;
  onlineBusy=true;document.body.style.cursor='progress';
  const beforeId=activeCard?.id;
  try{
-  const data=await onlineFetch('/api/game/action',{action,setup,revision:onlineRevision});applyOnlineState(data.state);
+  const data=await onlineFetch('/api/game/action',{action,setup,choice,revision:onlineRevision});applyOnlineState(data.state);
   if(data.message)showToast(data.message);
-  if(action==='draw'&&data.state?.card&&data.state.card.id!==beforeId)checkAndTriggerRandomChaserBreak();
+
  }catch(e){
   if(e.status===401||e.status===403){location.replace('/');return;}
   if(e.status===409){const r=await onlineFetch('/api/game');applyOnlineState(r.state);showToast(e.message);}
@@ -55,6 +57,7 @@ window.addEventListener('offline',()=>blockOnline());window.addEventListener('on
 window.addEventListener('load',async()=>{
  // Wipe bank caches from older downloadable editions without discarding names or preferences.
  localStorage.removeItem('friction_missions_pool');localStorage.removeItem('friction_picture_pool');
+ const edit=document.createElement('a');edit.href='/missions';edit.textContent=gateText('עריכת משימות למשחק שלי','Edit my tasks');edit.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(edit);
  const nav=document.createElement('a');nav.href='/';nav.textContent='החשבון שלי';nav.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(nav);
  await recoverOnline();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -64,3 +67,25 @@ setInterval(async()=>{
  try{onlineSession=await onlineFetch('/api/session');if(!onlineSession.allowed){location.replace('/');return;}if(activeCard&&hasGameStarted)await onlineFetch('/api/game/timer',{cardId:activeCard.id,remaining:Math.max(0,Math.round(timerRemainingSeconds))});}
  catch(e){if(e.status===401||e.status===403)location.replace('/');else blockOnline();}
 },10000);
+
+async function loadOnlineEquipment(){
+ const {equipment}=await onlineFetch('/api/equipment');
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ equipmentMetadata.splice(0,equipmentMetadata.length,...equipment.filter(e=>e.enabled).map(e=>({key:e.key,label:escape(appLanguage==='en'&&e.english?e.english:e.label),icon:escape(e.icon)})));
+ for(const e of equipment){if(!e.enabled)equipmentSettings[e.key]=false;else if(equipmentSettings[e.key]===undefined)equipmentSettings[e.key]=false;}
+ renderEquipmentTogglesUI();
+}
+function renderSurprise(s){
+ if(!s.event)return;
+ if(isTimerRunning)toggleTimer();
+ const restore=s.event.type==='restore';
+ document.getElementById('surpriseTitle').textContent=gateText(restore?'אפשר להחזיר פריט':'מה בוחרים הפעם?',restore?'Put an item back on':'What will you choose?');
+ document.getElementById('surprisePlayer').textContent=s.players[s.turn];
+ document.getElementById('surpriseHint').textContent=restore?gateText(s.removedCounts[s.turn]===1?'אפשר להחזיר את הפריט שהסרתם.':'החזירו פריט לבוש, אבל לא את האחרון שהורדתם.',s.removedCounts[s.turn]===1?'You may put your removed item back on.':'Put back an item, but not the last one you removed.'):gateText('לבחירתכם. אפשר תמיד לדלג.','Your choice. You can always skip.');
+ const box=document.getElementById('surpriseChoices');box.replaceChildren();
+ const choices=restore?[['restore','להחזיר פריט לבוש','Put an item back on']]:[['remove','להסיר פריט לבוש','Remove an item'],...(s.equipment.chaser?[['shot','לקחת צ׳ייסר','Have a shot']]:[])];
+ choices.push(['skip','לדלג','Skip']);
+ for(const [choice,he,en] of choices){const b=document.createElement('button');b.textContent=gateText(he,en);b.style.cssText='display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;background:#efd3a6;color:#29172b;font-size:19px;font-weight:700';b.onclick=()=>onlineAction('event',undefined,choice);box.append(b);}
+ document.getElementById('chaserBreakModal').classList.remove('hidden');
+ box.querySelector('button')?.focus();
+}
