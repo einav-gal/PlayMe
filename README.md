@@ -1,3 +1,15 @@
+# friction_V18
+
+Cumulative release. Reduced role symbols to approximately 85% of their V17 size, retaining the same tile size, colours and selection border.
+
+# friction_V17
+
+Cumulative release. Role symbols now use tightly fitted view boxes and one-pixel button padding so the plain heart, tilted spade and combined symbol fill their tiles.
+
+# friction_V16
+
+Cumulative release. Removed the cross and arrow from role symbols. Retained the plain heart, tilted spade, combined pair, and existing colours.
+
 # friction_V15
 
 Cumulative release. Role symbols combine the logo heart with a female cross and a diagonal spade with a male arrow. Combined form pairs both symbols. Role tiles and equipment share the mode selector plum/peach palette. CSS clips the outer raster rim responsible for the line below equipment icons.
