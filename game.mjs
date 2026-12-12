@@ -1,3 +1,4 @@
+import './public/address.js';
 import {randomUUID,randomInt} from 'node:crypto';
 import {selectMission} from './engine.mjs';
 export class GameError extends Error { constructor(message,status=400){super(message);this.status=status;} }
@@ -90,5 +91,16 @@ export function publicState(s,translations){
  if(!s)return null;
  const {id,revision,mode,players,roles,equipment,phase,round,turn,card,complete,remaining}=s;
  const t={};translations=s.cardTranslations||translations;if(card)for(const k of ['touchAction','stripAction','durationText','oilStatus']){const text=card.mission[k];if(text&&translations[text])t[text]=translations[text];}
- return {id,revision,mode,players,roles,equipment,phase,round,turn,card,complete,remaining,event:s.event||null,removedCounts:s.removedCounts||players.map(()=>0),translations:t};
+ let displayCard=card;
+ if(card){
+  const red=['♥','♦'].includes(card.suit);
+  const partner=card.mission.partnerChoice?'any':roles[mode==='foursome'?(turn^(red?3:1)):mode==='couple'?(turn^1):(turn+1)%players.length];
+  const mission={...card.mission};
+  for(const field of ['touchAction','stripAction'])if(mission[field]){
+   const original=mission[field];mission[field]=globalThis.frictionAddress(original,roles[turn],partner);
+   if(t[original])t[mission[field]]=t[original];
+  }
+  displayCard={...card,mission};
+ }
+ return {id,revision,mode,players,roles,equipment,phase,round,turn,card:displayCard,complete,remaining,event:s.event||null,removedCounts:s.removedCounts||players.map(()=>0),translations:t};
 }

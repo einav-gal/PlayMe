@@ -1,3 +1,11 @@
+# friction_V15
+
+Cumulative release. Role symbols combine the logo heart with a female cross and a diagonal spade with a male arrow. Combined form pairs both symbols. Role tiles and equipment share the mode selector plum/peach palette. CSS clips the outer raster rim responsible for the line below equipment icons.
+
+# friction_V14
+
+Cumulative release. Participant roles now select grammatical address only. Gender metadata no longer filters missions or chooses partners. Current cards are adapted on output, keeping canonical texts and English translations intact. Shared address formatter supports male, female, and combined singular forms. Stage, mode, equipment, and repetition rules remain in effect.
+
 # friction_V13
 
 Cumulative update including V12 and previous releases. Role selectors now use the logo heart (woman), spade (man), and touching paired symbols (unisex). Plum tiles use a fine light selection border. Equipment silhouettes retain their shapes with a muted rose/plum rendering palette; mission badges match.

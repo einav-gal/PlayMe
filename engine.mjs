@@ -13,17 +13,6 @@ export function selectMission(state, bank, suit, value) {
     function isMissionAllowedForTurn(mission, suit) {
       if (mission.modes && !mission.modes.includes(currentMode)) return false;
       if (mission.allowedSuits && !mission.allowedSuits.includes(suit)) return false;
-      if (mission.audience && mission.audience !== 'all' && getPlayerRole(turnIndexInRound) !== mission.audience) return false;
-      if (mission.requiresOtherMan && (playerRolesByMode[currentMode] || []).filter(role => role === 'male').length < 2) return false;
-      if (mission.partnerGender) {
-        const red = suit === '♥' || suit === '♦';
-        if (currentMode === 'group') {
-          return getPlayersList().some((_, index) => index !== turnIndexInRound && getPlayerRole(index) === mission.partnerGender);
-        }
-        const partnerIndex = currentMode === 'foursome' ? turnIndexInRound ^ (red ? 3 : 1)
-          : currentMode === 'couple' ? turnIndexInRound ^ 1 : (turnIndexInRound + 1) % getPlayersList().length;
-        if (getPlayerRole(partnerIndex) !== mission.partnerGender) return false;
-      }
       return true;
     }
 

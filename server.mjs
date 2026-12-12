@@ -74,6 +74,7 @@ export async function createApplication(config){
     if(!String(req.headers['content-type']).startsWith('application/json'))throw new GameError('נדרש JSON.',415);
 
    }
+   if(req.method==='GET'&&path==='/address.js')return file(res,'address.js');
    const ip=config.trustProxy?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress;
    if(req.method==='GET'&&/^\/equipment\/(oil|blindfold|chaser|toys|whip|vibrators|silk|ice)\.webp$/.test(path))return file(res,path.slice(1));
    if(req.method==='GET'&&/^\/roles\/(man|woman|unisex)\.(?:webp|svg)$/.test(path))return file(res,path.slice(1));

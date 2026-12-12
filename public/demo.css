@@ -31,3 +31,8 @@
 #setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#4b2e46;border:1px solid #e5c4d3;box-shadow:none}
 .role-option[aria-pressed="true"]::after{content:none}
 .role-option:focus-visible{outline:2px solid #efd3df;outline-offset:3px}
+
+/* V15: role tiles match the equipment and mode-selector palette. */
+#setupPlayerNamesContainer .role-option,.name-row .role-option{background:#30223b;border:1px solid #91749c55;padding:4px;box-shadow:none}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#56364b;border:1px solid #ffe0ad;box-shadow:none}
+.role-option:focus-visible{outline:2px solid #ffe0ad;outline-offset:3px}
