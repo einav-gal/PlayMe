@@ -16,3 +16,11 @@
 #setupPlayerNamesContainer .remove-player,.name-row .remove-player{width:30px;min-width:30px;max-width:30px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0;border:0;background:transparent;font-size:23px;line-height:1;flex:0 0 30px}
 #setupPlayerNamesContainer input[type="hidden"]{display:none!important}
 @media(max-width:360px){#setupPlayerNamesContainer>div,.name-row{grid-template-columns:minmax(0,1fr)}.player-controls{justify-self:end}}
+
+/* V12: ivory silhouette tiles; explicit selected-state ring and marker. */
+#setupPlayerNamesContainer .role-option,.name-row .role-option{position:relative;width:44px;min-width:44px;height:44px;padding:0;border:0;border-radius:10px;background:#f7f1e6;overflow:visible}
+.role-option img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{border:0;background:#f7f1e6;box-shadow:0 0 0 2px #211327,0 0 0 4px #f1c9bd}
+.role-option[aria-pressed="true"]::after{content:"";position:absolute;width:6px;height:6px;bottom:3px;right:3px;background:#382038;border:1px solid #fff0e3;border-radius:50%;pointer-events:none}
+.role-options{gap:8px}
+.role-option:focus-visible{outline:3px solid #fff0e3;outline-offset:5px}
