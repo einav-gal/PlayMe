@@ -24,3 +24,10 @@
 .role-option[aria-pressed="true"]::after{content:"";position:absolute;width:6px;height:6px;bottom:3px;right:3px;background:#382038;border:1px solid #fff0e3;border-radius:50%;pointer-events:none}
 .role-options{gap:8px}
 .role-option:focus-visible{outline:3px solid #fff0e3;outline-offset:5px}
+
+/* V13: logo symbols on plum, with a fine selected outline. */
+#setupPlayerNamesContainer .role-option,.name-row .role-option{background:#40243d;border:1px solid transparent;box-shadow:none;padding:6px}
+.role-option img{border-radius:0}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#4b2e46;border:1px solid #e5c4d3;box-shadow:none}
+.role-option[aria-pressed="true"]::after{content:none}
+.role-option:focus-visible{outline:2px solid #efd3df;outline-offset:3px}

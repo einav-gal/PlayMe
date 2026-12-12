@@ -1,3 +1,7 @@
+# friction_V13
+
+Cumulative update including V12 and previous releases. Role selectors now use the logo heart (woman), spade (man), and touching paired symbols (unisex). Plum tiles use a fine light selection border. Equipment silhouettes retain their shapes with a muted rose/plum rendering palette; mission badges match.
+
 # friction_V12
 
 עדכון מצטבר: 11 צלליות שזיף על אריחי שנהב בהירים. חצי תות מוטה, שלושה פירות נפרדים ללא סיווג, ואייקוני אביזרים תואמים. בחירת משתתף מסומנת במסגרת ובנקודה. כולל כל עדכוני V11 וקודמיהם.

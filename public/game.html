@@ -574,6 +574,15 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
 }
 
 .group-stepper{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #aa87a9;border-radius:18px;background:#302039}.group-stepper button,.remove-player{min-width:44px;min-height:44px;border-radius:12px;background:#efd3a6;color:#301c35;font:700 26px Assistant,Arial;cursor:pointer}.group-stepper button:disabled,.remove-player:disabled{opacity:.35;cursor:default}#groupSizeSelect{min-width:64px;text-align:center;border:0;background:#302039;padding:8px;cursor:pointer}.remove-player{background:transparent;border:1px solid #987997;color:#f4d8e9;font-size:25px}.setup-player-input{min-width:0}.setup-player-role{max-width:105px}
+/* V13: logo symbols on plum, with a fine selected outline. */
+#setupPlayerNamesContainer .role-option,.name-row .role-option{background:#40243d;border:1px solid transparent;box-shadow:none;padding:6px}
+.role-option img{border-radius:0}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#4b2e46;border:1px solid #e5c4d3;box-shadow:none}
+.role-option[aria-pressed="true"]::after{content:none}
+.role-option:focus-visible{outline:2px solid #efd3df;outline-offset:3px}
+
+.equipment-image{filter:url(#equipment-logo-tone)}
+.mission-equipment-item{background:#40243d;color:#f3e5ed;border:1px solid #806277}
 </style>
 <style>:root{color-scheme:dark;--bg:#17101e;--panel:#251c2d;--ink:#f8efec;--muted:#bcadbf;--line:#49374d;--accent:#efab96;--gold:#dcbf91}
 html{background:var(--bg);font-size:16px}
@@ -1975,7 +1984,7 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
           <div class="player-controls">
             <input type="hidden" class="setup-player-role" data-idx="${idx}" value="${escapeName((playerRolesByMode[modeKey] || [])[idx] || 'any')}">
             <div class="role-options" role="group" aria-label="התאמת משימות למשתתף ${idx+1}">
-              ${[['male','man','גבר'],['female','woman','אישה'],['any','unisex','ללא סיווג']].map(([value,image,label])=>`<button type="button" class="role-option" data-idx="${idx}" data-role="${value}" aria-label="${label}" title="${label}" aria-pressed="${((playerRolesByMode[modeKey]||[])[idx]||'any')===value}"><img src="/roles/${image}.webp" alt="" width="30" height="30"></button>`).join('')}
+              ${[['male','man','גבר'],['female','woman','אישה'],['any','unisex','ללא סיווג']].map(([value,image,label])=>`<button type="button" class="role-option" data-idx="${idx}" data-role="${value}" aria-label="${label}" title="${label}" aria-pressed="${((playerRolesByMode[modeKey]||[])[idx]||'any')===value}"><img src="/roles/${image}.svg" alt="" width="30" height="30"></button>`).join('')}
             </div>
             ${modeKey === 'group' ? `<button type="button" class="remove-player" data-remove="${idx}" aria-label="הסרת משתתף ${idx+1}" ${players.length<=3?'disabled':''}>×</button>` : ''}
           </div>
@@ -3327,5 +3336,6 @@ document.getElementById('languageToggleBtn').addEventListener('click',()=>setApp
 setAppLanguage(appLanguage,false);
 
 </script>
-<script src="/online.js"></script></body>
+<script src="/online.js"></script><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="equipment-logo-tone" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="-.76" intercept=".99"/><feFuncG type="linear" slope="-.62" intercept=".755"/><feFuncB type="linear" slope="-.66" intercept=".865"/></feComponentTransfer></filter></defs></svg>
+</body>
 </html>
