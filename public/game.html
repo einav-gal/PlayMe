@@ -1823,7 +1823,7 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
       return {oil:'🧴',ice:'🧊',blindfold:'🙈',silk:'🪶🧣',whip:'〰️',toys:'🧩',vibrators:'〰️',chaser:'🥂'}[key] || '✦';
     }
     function equipmentIconMarkup(eq) {
-      if (['oil','blindfold','chaser','toys','whip','vibrators'].includes(eq.key)) {
+      if (['oil','blindfold','chaser','toys','whip','vibrators','silk','ice'].includes(eq.key)) {
         return `<img class="equipment-image" src="/equipment/${eq.key}.webp" alt="" aria-hidden="true" width="40" height="40">`;
       }
       return eq.icon || equipmentIcon(eq.key);

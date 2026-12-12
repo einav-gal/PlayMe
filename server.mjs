@@ -75,7 +75,7 @@ export async function createApplication(config){
 
    }
    const ip=config.trustProxy?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress;
-   if(req.method==='GET'&&/^\/equipment\/(oil|blindfold|chaser|toys|whip|vibrators)\.webp$/.test(path))return file(res,path.slice(1));
+   if(req.method==='GET'&&/^\/equipment\/(oil|blindfold|chaser|toys|whip|vibrators|silk|ice)\.webp$/.test(path))return file(res,path.slice(1));
    if(req.method==='GET'&&/^\/roles\/(man|woman|unisex)\.webp$/.test(path))return file(res,path.slice(1));
    if(path==='/health'&&req.method==='GET')return response(res,200,{ok:true});
    if(path==='/api/config'&&req.method==='GET')return response(res,200,{authMode,adminKeyEnabled:!!config.adminAccessKey});
