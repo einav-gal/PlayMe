@@ -1107,11 +1107,24 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
 </style>
 <script src="/setup-viewport.js" defer></script>
 <style>
+.equipment-image{display:block;object-fit:contain;width:40px;height:40px;flex-shrink:0}
+.mission-equipment-item .equipment-image{width:26px;height:26px}
 #setupEquipmentTogglesContainer .equipment-icon{display:inline-block;opacity:1;visibility:visible}
 #missionEquipment{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
 #missionEquipment.hidden{display:none}
 .mission-equipment-item{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600;background:#e8d8cf;border-radius:12px;padding:4px 8px;color:#342333}
 #missionYoutube{display:inline-flex;align-items:center;min-height:44px;color:#ffddb2;text-decoration:underline;padding:6px}
+</style><style id="player-role-icons">
+#setupPlayerNamesContainer>div{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.player-controls{display:flex;align-items:center;gap:6px;min-width:0}
+.role-options{display:flex;gap:4px;align-items:center}
+#setupPlayerNamesContainer .role-option,.name-row .role-option{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:44px;min-height:44px;padding:4px;margin:0;border:1px solid #93759d;border-radius:10px;background:#281b34;cursor:pointer}
+.role-option img{width:30px;height:30px;object-fit:contain;display:block;pointer-events:none}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#68425b;border:2px solid #ffe0ad;box-shadow:0 0 0 1px #ffe0ad55}
+.role-option:focus-visible{outline:3px solid #ffe0ad;outline-offset:2px}
+#setupPlayerNamesContainer .remove-player,.name-row .remove-player{width:30px;min-width:30px;max-width:30px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0;border:0;background:transparent;font-size:23px;line-height:1;flex:0 0 30px}
+#setupPlayerNamesContainer input[type="hidden"]{display:none!important}
+@media(max-width:360px){#setupPlayerNamesContainer>div,.name-row{grid-template-columns:minmax(0,1fr)}.player-controls{justify-self:end}}
 </style></head>
 <body class="flex flex-col h-[100dvh] max-h-[100dvh] antialiased overflow-hidden text-stone-900">
 
@@ -1809,6 +1822,12 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
     function equipmentIcon(key) {
       return {oil:'🧴',ice:'🧊',blindfold:'🙈',silk:'🪶🧣',whip:'〰️',toys:'🧩',vibrators:'〰️',chaser:'🥂'}[key] || '✦';
     }
+    function equipmentIconMarkup(eq) {
+      if (['oil','blindfold','chaser','toys','whip','vibrators'].includes(eq.key)) {
+        return `<img class="equipment-image" src="/equipment/${eq.key}.webp" alt="" aria-hidden="true" width="40" height="40">`;
+      }
+      return eq.icon || equipmentIcon(eq.key);
+    }
     function missionEquipmentKeys(mission) {
       const keys=new Set([...(mission.requiredEquipmentAll||[]),...(mission.requiredEquipmentAny||[]),...(mission.optionalEquipment||[])]);
       if(!mission.equipmentExplicit){
@@ -1822,7 +1841,7 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
       const box=document.getElementById('missionEquipment');
       const keys=missionEquipmentKeys(mission);
       const items=equipmentMetadata.filter(eq=>keys.includes(eq.key)&&equipmentSettings[eq.key]);
-      box.innerHTML=items.map(eq=>`<span class="mission-equipment-item"><span aria-hidden="true">${eq.icon || equipmentIcon(eq.key)}</span> ${eq.label}</span>`).join('');
+      box.innerHTML=items.map(eq=>`<span class="mission-equipment-item"><span aria-hidden="true">${equipmentIconMarkup(eq)}</span> ${eq.label}</span>`).join('');
       box.classList.toggle('hidden',!items.length);
     }
 
@@ -1835,7 +1854,7 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
         return `
           <label class="flex items-center gap-2 p-2.5 rounded-2xl border cursor-pointer transition-all ${isChecked ? 'bg-rose-50 border-rose-300 text-rose-950 font-black shadow-xs' : 'bg-stone-50 border-stone-200 text-stone-400 font-bold'}">
             <input type="checkbox" data-key="${eq.key}" ${isChecked ? 'checked' : ''} class="equipment-toggle-checkbox w-5 h-5 text-rose-600 bg-white border-rose-300 rounded focus:ring-0">
-            <span class="text-xl equipment-icon" aria-hidden="true">${eq.icon || equipmentIcon(eq.key)}</span>
+            <span class="text-xl equipment-icon" aria-hidden="true">${equipmentIconMarkup(eq)}</span>
             <div class="leading-tight">
               <span class="text-xs sm:text-sm block font-black">${eq.label}</span>
               <span class="text-[10px] sm:text-xs text-stone-500 font-bold">${isChecked ? 'זמין' : 'מבוטל'}</span>
@@ -1942,16 +1961,26 @@ body>main{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;padding-bottom:max(1
       container.innerHTML = players.map((name, idx) => `
         <div class="flex items-center gap-2">
           <input type="text" data-idx="${idx}" value="${name === modeConfigs[modeKey].defaultPlayers[idx] || name === `משתתף ${idx + 1}` ? '' : escapeName(name)}" aria-label="שם משתתף ${idx + 1}" autocomplete="off" class="setup-player-input flex-1 px-3 py-2 rounded-xl bg-white border border-rose-200 text-stone-900 font-black text-sm focus:border-rose-500 focus:outline-none" placeholder="משתתף ${idx + 1}">
-          <select class="setup-player-role" data-idx="${idx}" aria-label="התאמת משימות למשתתף ${idx + 1}">
-            <option value="any">ללא סיווג</option><option value="male">גבר</option><option value="female">אישה</option>
-          </select>
-          ${modeKey === 'group' ? `<button type="button" class="remove-player" data-remove="${idx}" aria-label="הסרת משתתף ${idx+1}" ${players.length<=3?'disabled':''}>×</button>` : ''}
+          <div class="player-controls">
+            <input type="hidden" class="setup-player-role" data-idx="${idx}" value="${escapeName((playerRolesByMode[modeKey] || [])[idx] || 'any')}">
+            <div class="role-options" role="group" aria-label="התאמת משימות למשתתף ${idx+1}">
+              ${[['male','man','גבר'],['female','woman','אישה'],['any','unisex','ללא סיווג']].map(([value,image,label])=>`<button type="button" class="role-option" data-idx="${idx}" data-role="${value}" aria-label="${label}" title="${label}" aria-pressed="${((playerRolesByMode[modeKey]||[])[idx]||'any')===value}"><img src="/roles/${image}.webp" alt="" width="30" height="30"></button>`).join('')}
+            </div>
+            ${modeKey === 'group' ? `<button type="button" class="remove-player" data-remove="${idx}" aria-label="הסרת משתתף ${idx+1}" ${players.length<=3?'disabled':''}>×</button>` : ''}
+          </div>
         </div>
       `).join('');
       container.querySelectorAll('.remove-player').forEach(button=>button.addEventListener('click',()=>{
         saveSetupNames();if(customPlayersByMode.group.length<=3)return;
         const index=Number(button.dataset.remove);customPlayersByMode.group.splice(index,1);playerRolesByMode.group.splice(index,1);
         renderSetupPlayerNamesInputs('group');saveSetupNames();
+      }));
+      container.querySelectorAll('.role-option').forEach(button=>button.addEventListener('click',()=>{
+        const index=Number(button.dataset.idx),value=button.dataset.role;
+        const hidden=container.querySelector(`.setup-player-role[data-idx="${index}"]`);
+        hidden.value=value;
+        container.querySelectorAll(`.role-option[data-idx="${index}"]`).forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.role===value)));
+        saveSetupNames();
       }));
       container.querySelectorAll('.setup-player-role').forEach(select => {
         select.value = (playerRolesByMode[modeKey] || [])[Number(select.dataset.idx)] || 'any';

@@ -3,3 +3,16 @@
 .group-stepper{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 20px;background:#302039;border:1px solid #aa87a9;border-radius:18px;padding:6px}.group-stepper button{width:48px;min-width:48px;font-size:26px;padding:4px;background:#efd3a6}.group-stepper select{width:80px;margin:0;text-align:center;border:0;font-size:23px;font-weight:700;background:#302039}.name-row{grid-template-columns:minmax(0,1fr) 95px auto}.remove-player{width:44px;min-width:44px;padding:4px;font-size:25px;background:transparent;color:#efd3a6;border:1px solid #aa87a9}footer a{overflow-wrap:anywhere}
 
 #surprise{text-align:center}#surpriseText{font-size:22px;line-height:1.55}#surprise button{min-height:48px}
+
+.name-row{grid-template-columns:minmax(0,1fr) auto;align-items:center}.name-row input[type="text"]{min-width:0;width:100%}.name-row input[type="hidden"]{display:none!important}
+
+#setupPlayerNamesContainer>div{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.player-controls{display:flex;align-items:center;gap:6px;min-width:0}
+.role-options{display:flex;gap:4px;align-items:center}
+#setupPlayerNamesContainer .role-option,.name-row .role-option{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;min-width:40px;height:44px;min-height:44px;padding:4px;margin:0;border:1px solid #93759d;border-radius:10px;background:#281b34;cursor:pointer}
+.role-option img{width:30px;height:30px;object-fit:contain;display:block;pointer-events:none}
+#setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#68425b;border:2px solid #ffe0ad;box-shadow:0 0 0 1px #ffe0ad55}
+.role-option:focus-visible{outline:3px solid #ffe0ad;outline-offset:2px}
+#setupPlayerNamesContainer .remove-player,.name-row .remove-player{width:30px;min-width:30px;max-width:30px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0;border:0;background:transparent;font-size:23px;line-height:1;flex:0 0 30px}
+#setupPlayerNamesContainer input[type="hidden"]{display:none!important}
+@media(max-width:360px){#setupPlayerNamesContainer>div,.name-row{grid-template-columns:minmax(0,1fr)}.player-controls{justify-self:end}}

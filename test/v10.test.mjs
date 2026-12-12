@@ -72,5 +72,5 @@ test('equipment icons show for available required and optional accessories, with
  vm.runInContext(html.slice(html.indexOf('    function equipmentIcon('),html.indexOf('    function renderEquipmentTogglesUI(')),ctx);
  ctx.mission={equipmentExplicit:true,requiredEquipmentAll:['custom'],optionalEquipment:['oil','silk','blindfold']};
  vm.runInContext('renderMissionEquipment(mission)',ctx);
- assert.match(box.innerHTML,/🧴/);assert.match(box.innerHTML,/🪶🧣/);assert.match(box.innerHTML,/✦/);assert(!box.innerHTML.includes('🙈'));
+ assert.match(box.innerHTML,/src="\/equipment\/oil.webp"/);assert.match(box.innerHTML,/🪶🧣/);assert.match(box.innerHTML,/✦/);assert(!box.innerHTML.includes('🙈'));
 });

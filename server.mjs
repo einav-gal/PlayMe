@@ -58,7 +58,7 @@ export async function createApplication(config){
  function response(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj));}
  const cookie=(val,age)=>`friction_session=${val}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${secure?'; Secure':''}`;
  async function body(req){let bytes=0,text='';for await(const part of req){bytes+=part.length;if(bytes>65536)throw new GameError('הבקשה גדולה מדי.',413);text+=part;}try{const data=JSON.parse(text||'{}');if(!data||Array.isArray(data)||typeof data!=='object')throw 0;return data;}catch{throw new GameError('בקשה לא תקינה.');}}
- const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
  function file(res,name){const path=resolve(root,'public',name);res.writeHead(200,{'Content-Type':mime[extname(name)]||'text/plain'});res.end(readFileSync(path));}
  let pending=Promise.resolve();
  const serialized=fn=>{const result=pending.then(fn);pending=result.catch(()=>{});return result;};
@@ -75,6 +75,8 @@ export async function createApplication(config){
 
    }
    const ip=config.trustProxy?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress;
+   if(req.method==='GET'&&/^\/equipment\/(oil|blindfold|chaser|toys|whip|vibrators)\.webp$/.test(path))return file(res,path.slice(1));
+   if(req.method==='GET'&&/^\/roles\/(man|woman|unisex)\.webp$/.test(path))return file(res,path.slice(1));
    if(path==='/health'&&req.method==='GET')return response(res,200,{ok:true});
    if(path==='/api/config'&&req.method==='GET')return response(res,200,{authMode,adminKeyEnabled:!!config.adminAccessKey});
    if(path==='/api/auth/key'&&req.method==='POST'){
