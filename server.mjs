@@ -221,7 +221,7 @@ export async function createApplication(config){
    if(path==='/game'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'game.html');}
    if(path==='/missions'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'missions.html');}
    if(path==='/admin'){if(!u||u.role!=='admin'){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'admin.html');}
-   const files={'/fonts.css':'fonts.css','/fonts/assistant-v21.ttf':'fonts/assistant-v21.ttf','/setup-viewport.js':'setup-viewport.js','/demo.js':'demo.js','/demo.css':'demo.css','/admin-settings.js':'admin-settings.js','/missions.js':'missions.js','/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
+   const files={'/i18n.js':'i18n.js','/admin-language.js':'admin-language.js','/fonts.css':'fonts.css','/fonts/assistant-v21.ttf':'fonts/assistant-v21.ttf','/setup-viewport.js':'setup-viewport.js','/demo.js':'demo.js','/demo.css':'demo.css','/admin-settings.js':'admin-settings.js','/missions.js':'missions.js','/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
    if(files[path])return file(res,files[path]);
    throw new GameError('העמוד לא נמצא.',404);
   }catch(e){if(!(e instanceof GameError))console.error('Request failed:',e.name);if(!res.headersSent)response(res,e.status||500,{error:e instanceof GameError?e.message:'אירעה תקלה. נסו שוב.'});else res.end();}
@@ -243,7 +243,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  }else if(process.env.SMTP_HOST&&process.env.SMTP_USER&&process.env.SMTP_PASSWORD&&process.env.MAIL_FROM){
   const {default:nodemailer}=await import('nodemailer');const port=Number(process.env.SMTP_PORT||587);
   const transport=nodemailer.createTransport({host:process.env.SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD},connectionTimeout:10000,socketTimeout:15000});
-  sendMail=({to,code})=>transport.sendMail({from:process.env.MAIL_FROM,to,subject:'קוד הכניסה שלך ל־FRICTION',text:`קוד הכניסה שלך: ${code}\nהקוד תקף לעשר דקות. אם לא ביקשת להתחבר, אפשר להתעלם מההודעה.`});
+  sendMail=({to,code})=>transport.sendMail({from:process.env.MAIL_FROM,to,subject:'FRICTION | Sign-in code / קוד כניסה',text:`Your sign-in code: ${code}\nThis code expires in ten minutes and can be used once. Do not share it. If you did not request it, you can ignore this email.\n\nקוד הכניסה שלך: ${code}\nהקוד תקף לעשר דקות. אם לא ביקשת להתחבר, אפשר להתעלם מההודעה.`});
  }
  const remote=!!(process.env.TURSO_DATABASE_URL||process.env.TURSO_AUTH_TOKEN);
  if(process.env.RENDER==='true'&&!remote&&process.env.ALLOW_RENDER_LOCAL!=='1')throw new Error('Configure TURSO_DATABASE_URL and TURSO_AUTH_TOKEN. Render Free cannot safely store local data.');

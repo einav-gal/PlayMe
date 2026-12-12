@@ -1,3 +1,13 @@
+# friction_V23
+
+Cumulative release. English review of all 62 built-in tasks and player-facing screens. Revised literal phrasing, gender-neutral English addressing, accessory labels, dynamic durations, accessibility labels, server errors and current-session music messaging. Preview language persists across pages. Surprise dialogs refresh when the language changes. Administration follows the selected account language; editable Hebrew and English fields remain separate. Sign-in emails include both languages. Offline navigation fallback supports the saved language.
+
+Validation: 61 tests passed, including task translation coverage across all nine actor/partner role combinations, static game text and accessibility labels, errors, equipment, administration copy and preview task rendering. Client compilation, mocked DOM integration with language switching and HTTP checks for translation scripts passed. No visual browser inspection was available. Custom task and equipment translations still require an English field; saved administrator/personal overrides are preserved. Existing open cards preserve their saved text until the next draw. Deploy the complete package; this archive does not update the live site automatically.
+
+# friction_V22
+
+Cumulative release. Updated participant setup instructions to explain the spade, heart and combined symbol. Preserves local Assistant font and administrator-only release label.
+
 # friction_V21
 
 Cumulative release. Bundled Assistant variable font (Hebrew and Latin, weights 200–800) in public/fonts with its SIL Open Font License. Game, login, demo and administration load the font locally without Google Fonts. Installed version appears near the top of the administrator panel only. Upload the complete release and redeploy to update an existing installation.

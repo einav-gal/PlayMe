@@ -4,11 +4,12 @@ let en=false;try{en=localStorage.getItem('friction_language')==='en';}catch{}
 const tr=(he,eng)=>en?eng:he;
 let session,missions=[],dirty=false;
 const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
+document.title=tr('FRICTION | המשימות שלי','FRICTION | My tasks');
 document.documentElement.lang=en?'en':'he';document.documentElement.dir=en?'ltr':'rtl';
 $('back').textContent=tr('חזרה למשחק','Back to game');$('heading').textContent=tr('המשימות שלי','My tasks');
 $('hint').textContent=tr('השינויים נשמרים בחשבון שלכם בלבד, גם למשחקים הבאים. הם יחולו בהגרלות הבאות. קלף שכבר נפתח נשאר כפי שהוא.','Edits are saved only to your account, including future games. They apply to future draws. An open card stays unchanged.');
 $('searchLabel').textContent=tr('חיפוש משימה','Search tasks');$('phaseLabel').textContent=tr('שלב','Stage');$('phase').options[0].textContent=tr('כל השלבים','All stages');
-async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:data?{'Content-Type':'application/json','X-CSRF-Token':session.csrf}:{},body:data?JSON.stringify(data):undefined});const result=await r.json();if(!r.ok){if(r.status===401||r.status===403){dirty=false;location.replace('/');}throw Error(result.error||tr('לא ניתן לשמור כרגע.','Unable to save.'));}return result;}
+async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:data?{'Content-Type':'application/json','X-CSRF-Token':session.csrf}:{},body:data?JSON.stringify(data):undefined});const result=await r.json();if(!r.ok){if(r.status===401||r.status===403){dirty=false;location.replace('/');}throw Error(FrictionI18n.translate(result.error,en?'en':'he')||tr('לא ניתן לשמור כרגע.','Unable to save.'));}return result;}
 function updateDirty(){dirty=!!document.querySelector('[data-dirty="true"]');}
 function render(){
  $('missions').replaceChildren();

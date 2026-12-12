@@ -1,5 +1,5 @@
 // The client receives only the current card. No full mission bank is stored or cached here.
-let onlineSession=null,onlineRevision=0,onlineBusy=false,onlineBlocked=true;
+let onlineSession=null,onlineRevision=0,onlineBusy=false,onlineBlocked=true,onlineLastState=null;
 const onlineOverlay=document.createElement('div');onlineOverlay.id='onlineGate';onlineOverlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#17101ef5;display:grid;place-items:center;padding:24px;color:#fff;text-align:center';
 onlineOverlay.innerHTML='<div style="max-width:360px"><div style="font-size:44px;color:#edb4cc">♠</div><h2 id="onlineGateTitle" style="font-size:27px;margin:16px 0"></h2><p id="onlineGateMessage" style="font-size:19px;line-height:1.6;margin:16px 0"></p><button id="onlineRetry" style="padding:14px 22px;background:#efbdd0;color:#241329;border-radius:14px;font-weight:800">ניסיון נוסף</button><p style="margin-top:20px"><a href="/" style="color:#fff">חזרה לחשבון</a></p></div>';
 document.body.append(onlineOverlay);
@@ -18,6 +18,7 @@ async function onlineFetch(path,data){
 }
 function applyOnlineState(s){
  if(!s)return;
+ onlineLastState=s;
  onlineRevision=s.revision;hasGameStarted=true;currentMode=s.mode;customPlayersByMode[s.mode]=s.players;playerRolesByMode[s.mode]=s.roles;equipmentSettings=s.equipment;
  setGameMode(s.mode);setPhase(s.phase);currentRound=s.round;turnIndexInRound=s.turn;activeCard=s.card;updateRoundAndTurnUI();
  Object.assign(ENGLISH_TEXT,s.translations||{});
@@ -57,9 +58,9 @@ window.addEventListener('offline',()=>blockOnline());window.addEventListener('on
 window.addEventListener('load',async()=>{
  // Wipe bank caches from older downloadable editions without discarding names or preferences.
  localStorage.removeItem('friction_missions_pool');localStorage.removeItem('friction_picture_pool');
- const edit=document.createElement('a');edit.href='/missions';edit.textContent=gateText('עריכת משימות למשחק שלי','Edit my tasks');edit.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(edit);
+ const edit=document.createElement('a');edit.href='/missions';edit.textContent='עריכת משימות למשחק שלי';edit.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(edit);
  const nav=document.createElement('a');nav.href='/';nav.textContent='החשבון שלי';nav.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(nav);
- const contact=document.createElement('a');contact.href='mailto:friction.game.me@gmail.com';contact.textContent=gateText('יצירת קשר','Contact us');contact.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(contact);
+ const contact=document.createElement('a');contact.href='mailto:friction.game.me@gmail.com';contact.textContent='יצירת קשר';contact.style.cssText='display:block;padding:14px;font-size:18px;color:inherit';document.getElementById('drawerPanel')?.append(contact);
  await recoverOnline();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 });
@@ -71,8 +72,10 @@ setInterval(async()=>{
 
 async function loadOnlineEquipment(){
  const {equipment}=await onlineFetch('/api/equipment');
+ for(const e of equipment)if(e.english)ENGLISH_TEXT[e.label]=e.english;
+ translationPattern=new RegExp(Object.keys(ENGLISH_TEXT).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- equipmentMetadata.splice(0,equipmentMetadata.length,...equipment.filter(e=>e.enabled).map(e=>({key:e.key,label:escape(appLanguage==='en'&&e.english?e.english:e.label),icon:escape(e.icon?.trim() || equipmentIcon(e.key))})));
+ equipmentMetadata.splice(0,equipmentMetadata.length,...equipment.filter(e=>e.enabled).map(e=>({key:e.key,label:escape(e.label),icon:escape(e.icon?.trim() || equipmentIcon(e.key))})));
  for(const e of equipment){if(!e.enabled)equipmentSettings[e.key]=false;else if(equipmentSettings[e.key]===undefined)equipmentSettings[e.key]=false;}
  renderEquipmentTogglesUI();
 }
@@ -82,7 +85,7 @@ function renderSurprise(s){
  const type=s.event.type,restore=type==='restore',actor=s.event.pending?.[0]??s.turn;
  const targets=s.event.targets||[s.turn],all=targets.length===s.players.length;
  const selected=targets.map(i=>s.players[i]).join(', '),pending=s.event.pending||[actor];
- const titles={restore:['אפשר להחזיר פריט','Put an item back on'],remove:['פריט אחד פחות','One item less'],shot:['רגע לצ׳ייסר','Time for a shot'],choice:['מה בוחרים הפעם?','What will you choose?']};
+ const titles={restore:['אפשר להחזיר פריט','Put an item back on'],remove:['פריט אחד פחות','One less item'],shot:['רגע לצ׳ייסר','Time for a shot'],choice:['מה בוחרים הפעם?','What will you choose?']};
  document.getElementById('surpriseTitle').textContent=gateText(...(titles[type]||titles.choice));
  document.getElementById('surprisePlayer').textContent=targets.length>1?gateText((all?'הפתעה לכולם':'הפתעה ל־'+selected)+' · עכשיו '+s.players[actor],(all?'A surprise for everyone':'A surprise for '+selected)+' · Now '+s.players[actor]):s.players[actor];
  document.getElementById('surpriseHint').textContent=restore?gateText(s.removedCounts[actor]===1?'אפשר להחזיר את הפריט שהסרתם.':'החזירו פריט לבוש, אבל לא את האחרון שהורדתם.',s.removedCounts[actor]===1?'You may put your removed item back on.':'Put back an item, but not the last one you removed.'):gateText((s.equipment.chaser?'בחרו צ׳ייסר או הסרת פריט לבוש.':'הסירו פריט לבוש. צ׳ייסר לא נבחר בציוד הזמין.')+(targets.length>1?' נותרו '+pending.length+' משתתפים.':''),(s.equipment.chaser?'Choose a shot or remove an item of clothing.':'Remove an item of clothing. Shots were not selected as available.')+(targets.length>1?' '+pending.length+' players remaining.':''));
@@ -95,3 +98,7 @@ function renderSurprise(s){
  document.getElementById('chaserBreakModal').classList.remove('hidden');
  box.querySelector('button')?.focus();
 }
+
+window.addEventListener('friction-language-change',()=>{
+ if(onlineLastState?.event)renderSurprise(onlineLastState);
+});
