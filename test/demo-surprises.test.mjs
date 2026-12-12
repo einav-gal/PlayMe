@@ -24,7 +24,7 @@ test('preview plans exactly two ordered surprises for different participants in 
 });
 test('skipped stages still show each surprise once and continuing reaches the finish',()=>{
  const {run,get}=harness();
- run('surprises=planDemoSurprises(3,()=>0);index=6;proceed()');
+ run('surprises=planDemoSurprises(3,()=>0);for(const e of surprises){e.targets=[e.actor];e.pending=[e.actor];}index=6;proceed()');
  assert.equal(run('activeSurprise.type'),'shot');assert.equal(get('surprisePlayer').textContent,'A');
  run("language='en';renderSurprise()");assert.equal(get('surpriseTitle').textContent,'Time for a shot');
  assert.equal(run('surprises.filter(e=>e.shown).length'),1);
@@ -42,4 +42,17 @@ test('ordinary preview flow pauses at scheduled boundaries without adding or ski
  run('advance();advance();advance()');assert.equal(run('activeSurprise.type'),'clothing');assert.equal(run('index'),5);
  get('surpriseSkip').onclick();assert.equal(run('lastPanel'),'play');assert.equal(run('index'),5);
  run('advance()');assert.equal(run('lastPanel'),'finish');
+});
+
+test('preview audiences include everyone or a unique subset, with alternatives instead of skipping',()=>{
+ const {run,get}=harness();
+ for(const r of [0,.3,.99]){
+  const events=JSON.parse(run(`JSON.stringify(planDemoSurprises(3,()=>${r}))`));
+  for(const e of events){assert.equal(e.targets.length,r===0?3:r===.3?2:1);assert.equal(new Set(e.targets).size,e.targets.length);assert.deepEqual(e.pending,e.targets);}
+ }
+ run('surprises=planDemoSurprises(3,()=>0);index=6;proceed()');
+ assert.match(get('surprisePlayer').textContent,/לכולם/);assert.match(get('surpriseSkip').textContent,/להסיר/);
+ get('surpriseSkip').onclick();assert.equal(run('activeSurprise.pending.length'),2);
+ get('surpriseDone').onclick();get('surpriseDone').onclick();
+ assert.equal(run('activeSurprise.type'),'clothing');assert.match(get('surpriseSkip').textContent,/צ׳ייסר/);
 });

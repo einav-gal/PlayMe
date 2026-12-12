@@ -2,10 +2,20 @@
 function planDemoSurprises(playerCount, random = Math.random) {
  const first = Math.floor(random() * playerCount);
  const second = (first + 1 + Math.floor(random() * (playerCount - 1))) % playerCount;
- return [
+ const events=[
   {type:'shot', after:1 + Math.floor(random() * 2), actor:first, shown:false},
   {type:'clothing', after:3 + Math.floor(random() * 3), actor:second, shown:false}
  ];
+ for(const e of events){
+  const roll=random();
+  if(roll<.15)e.targets=Array.from({length:playerCount},(_,i)=>i);
+  else if(playerCount>=3&&roll<.5){
+   const count=2+Math.floor(random()*(Math.min(3,playerCount-1)-1)),available=Array.from({length:playerCount},(_,i)=>i);e.targets=[];
+   while(e.targets.length<count)e.targets.push(available.splice(Math.floor(random()*available.length),1)[0]);
+  }else e.targets=[e.actor];
+  e.pending=[...e.targets];
+ }
+ return events;
 }
 const $=id=>document.getElementById(id);let language=localStorage.getItem('friction_language')==='en'?'en':'he',data,players=[],index=0,seconds=0,deadline=0,tick=null,audioContext,started=false,surprises=[],activeSurprise=null;
 const tr=(he,en)=>language==='en'?en:he;
@@ -29,7 +39,8 @@ function participants(m){
 function renderCard(){const m=data.missions[index],people=participants(m);$('stage').textContent=tr(`שלב ${m.phase}`,`Stage ${m.phase}`);$('progress').textContent=`${index+1} / 6`;$('player').textContent=people?tr(`התור של ${players[people.actor].name}`,`${players[people.actor].name}'s turn`):tr('אפשר לדלג','You can skip');$('partner').textContent=people?(m.participation==='solo'?tr('משימה עצמאית','Solo task'):m.partnerChoice?tr('בחירת משתתפים לפי הקלף','Choose participants as instructed on the card'):tr(`עם ${players[people.partner].name}`,`With ${players[people.partner].name}`)):tr('המשימה אינה מתאימה להרכב שבחרתם. אפשר לדלג.','This task does not match your group. You can skip.');
  const text=language==='en'&&m.english?m.english:m.touchAction;const cut=text.indexOf(':');$('taskTitle').textContent=cut>=0?text.slice(0,cut):tr('המשימה שלכם','Your task');$('taskText').textContent=cut>=0?text.slice(cut+1).trim():text;$('equipmentNote').textContent=m.oilStatus&&m.oilStatus!=='ללא ציוד'?tr('ציוד: ','Equipment: ')+m.oilStatus:'';$('music').replaceChildren();
  // Links are searches for the track named in existing task metadata, never embedded third-party players.
- const track=m.musicTrack||m.song||m.music; if(typeof track==='string'){for(const [label,url] of [['Spotify','https://open.spotify.com/search/'],['Apple Music','https://music.apple.com/search?term=']]){const a=document.createElement('a');a.textContent=label;a.href=url+encodeURIComponent(track);a.target='_blank';a.rel='noopener';$('music').append(a);}}
+ if(m.youtubeUrl&&!m.musicTrack&&!m.song&&!m.music){const a=document.createElement('a');a.href=m.youtubeUrl;a.textContent='YouTube ↗';a.target='_blank';a.rel='noopener noreferrer';$('music').append(a);}
+ const track=m.musicTrack||m.song||m.music; if(typeof track==='string'){for(const [label,url] of [['Spotify','https://open.spotify.com/search/'],['Apple Music','https://music.apple.com/search?term='],['YouTube','https://www.youtube.com/results?search_query=']]){const a=document.createElement('a');a.textContent=label;a.href=label==='YouTube'&&m.youtubeUrl?m.youtubeUrl:url+encodeURIComponent(track);a.target='_blank';a.rel='noopener';$('music').append(a);}}
 }
 function updateTime(){$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
 function timerLabel(){$('timer').textContent=tick?tr('השהיה','Pause'):tr('הפעלת טיימר','Start timer');}
@@ -38,12 +49,13 @@ function beep(){try{const c=audioContext;if(!c)return;const o=c.createOscillator
 $('timer').onclick=()=>{if(tick){pause();return;}if(!seconds)seconds=data.missions[index].durationSec||60;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();}catch{}deadline=Date.now()+seconds*1000;tick=setInterval(()=>{seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));updateTime();if(!seconds){clearInterval(tick);tick=null;timerLabel();beep();$('status').textContent=tr('הזמן הסתיים. אפשר להמשיך.','Time is up. You can continue.');}},200);timerLabel();};
 function renderSurprise(){
  const event=activeSurprise;if(!event)return;
- $('surprisePlayer').textContent=players[event.actor].name;
+ const targets=event.targets||[event.actor],actor=event.pending?.[0]??event.actor;
+ $('surprisePlayer').textContent=targets.length===1?players[actor].name:tr((targets.length===players.length?'הפתעה לכולם':'הפתעה ל־'+targets.map(i=>players[i].name).join(', '))+' · עכשיו '+players[actor].name,(targets.length===players.length?'Everyone':targets.map(i=>players[i].name).join(', '))+' · Now '+players[actor].name);
  $('surpriseIcon').textContent=event.type==='shot'?'🥂':'✦';
  $('surpriseTitle').textContent=event.type==='shot'?tr('רגע לצ׳ייסר','Time for a shot'):tr('פריט אחד פחות','One item less');
  $('surpriseText').textContent=event.type==='shot'?tr('מזגו לעצמכם צ׳ייסר והרימו לחיים. אפשר גם משקה ללא אלכוהול.','Pour yourself a shot and raise a toast. A non-alcoholic drink works too.'):tr('הסירו פריט לבוש אחד לבחירתכם, רק אם מתאים לכם.','Remove one item of clothing of your choice, only if you feel comfortable.');
- $('surpriseDone').textContent=tr('ממשיכים','Continue');
- $('surpriseSkip').textContent=tr('הפעם מדלגים','Skip this time');
+ $('surpriseDone').textContent=event.type==='shot'?tr('צ׳ייסר','Shot'):tr('להסיר פריט לבוש','Remove an item');
+ $('surpriseSkip').textContent=event.type==='shot'?tr('במקום: להסיר פריט לבוש','Instead: remove an item'):tr('במקום: צ׳ייסר','Instead: a shot');
 }
 function proceed(){
  pause();
@@ -52,7 +64,7 @@ function proceed(){
  activeSurprise=null;
  if(index>=6)finish();else if(index%2===0)stageIntro();else show();
 }
-function closeSurprise(){if(!activeSurprise)return;activeSurprise=null;proceed();}
+function closeSurprise(){if(!activeSurprise)return;if(activeSurprise.pending?.length>1){activeSurprise.pending.shift();renderSurprise();return;}activeSurprise=null;proceed();}
 $('surpriseDone').onclick=closeSurprise;$('surpriseSkip').onclick=closeSurprise;
 function advance(){pause();index++;$('status').textContent='';proceed();}
 $('reveal').onclick=()=>{$('front').classList.add('hidden');$('back').classList.remove('hidden');$('timer').disabled=false;};$('next').onclick=advance;$('skip').onclick=advance;$('continue').onclick=show;$('skipStage').onclick=()=>{index+=2;proceed();};$('restart').onclick=()=>{pause();started=false;index=0;surprises=[];activeSurprise=null;panel('setup');};$('countMinus').onclick=()=>{if(Number($('count').value)>3){$('count').value=String(Number($('count').value)-1);names();}};$('countPlus').onclick=()=>{if(Number($('count').value)<8){$('count').value=String(Number($('count').value)+1);names();}};$('mode').onchange=names;$('count').onchange=names;

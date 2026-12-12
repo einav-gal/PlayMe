@@ -1,6 +1,6 @@
 export const flattenBank=b=>[...Object.entries(b.pools).flatMap(([phase,suits])=>Object.entries(suits).flatMap(([suit,items])=>items.map(t=>({...t,phase:Number(phase),suit})))),...Object.entries(b.pictures).flatMap(([value,items])=>items.map(t=>({...t,phase:value==='10'?2:3,value})))];
 export function defaultSettings(email){return {
- equipment:[['oil','שמן עיסוי','🧴'],['ice','קרח','🧊'],['blindfold','כיסוי עיניים','🙈'],['silk','צעיפים / נוצות','🪶'],['whip','שוט','〰'],['toys','צעצועים','🧩'],['vibrators','ויברטורים','〰️'],['chaser','צ׳ייסרים ואלכוהול','🥂']].map(([key,label,icon])=>({key,label,english:'',icon,enabled:true})),
+ equipment:[['oil','שמן עיסוי','🧴'],['ice','קרח','🧊'],['blindfold','כיסוי עיניים','🙈'],['silk','צעיפים / נוצות','🪶🧣'],['whip','שוט','〰'],['toys','צעצועים','🧩'],['vibrators','ויברטורים','〰️'],['chaser','צ׳ייסרים ואלכוהול','🥂']].map(([key,label,icon])=>({key,label,english:'',icon,enabled:true})),
  demoIds:['collection_v3_mirror','requested_v21_embarrassing_story','collection_v3_back_breath','collection_v3_slowdance','collection_v3_kiss','collection_v3_scarf_flow'],
  purchaseUrl:'mailto:friction.game.me@gmail.com?subject=FRICTION',eventChance:[30,40,50],restoreChance:[0,8,10]
 };}

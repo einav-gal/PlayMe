@@ -78,6 +78,7 @@ export function selectMission(state, bank, suit, value) {
     let lastMissionKey = state.last || '';
     const missionLastPlayer = new Map(state.lastPlayer || []);
     const missionLastDraw = new Map(state.lastDraw || []);
+    const missionPlayers = new Map(state.missionPlayers || []);
     let missionDrawSequence = state.sequence || 0;
     const missionKey = mission => (mission.touchAction || '').trim().replace(/\s+/g, ' ');
     const currentMissionPlayerKey = () => `${currentMode}:${turnIndexInRound}`;
@@ -87,7 +88,8 @@ export function selectMission(state, bank, suit, value) {
       const player = currentMissionPlayerKey();
       for (const mission of items) {
         const key = missionKey(mission);
-        if (key && key !== lastMissionKey && missionLastPlayer.get(key) !== player) unique.set(key, mission);
+        if (key && key !== lastMissionKey && missionLastPlayer.get(key) !== player
+          && (!mission.repeatForOthers || !(missionPlayers.get(key) || []).includes(player))) unique.set(key, mission);
       }
       return [...unique.values()];
     }
@@ -103,6 +105,7 @@ export function selectMission(state, bank, suit, value) {
       lastMissionKey = missionKey(mission);
       usedMissionKeys.add(lastMissionKey);
       missionLastPlayer.set(lastMissionKey, currentMissionPlayerKey());
+      missionPlayers.set(lastMissionKey, [...new Set([...(missionPlayers.get(lastMissionKey) || []), currentMissionPlayerKey()])]);
       missionLastDraw.set(lastMissionKey, ++missionDrawSequence);
       return {...mission};
     }
@@ -121,7 +124,7 @@ export function selectMission(state, bank, suit, value) {
       const turn = (phase - 1) * getTotalTurnsInPhase() + getCurrentAbsoluteTurnIndex();
       const wantsPair = turn % 5 !== 4;
       const matchesCategory = m => wantsPair ? m.participation === 'pair' : m.participation === 'solo';
-      const unseen = all.filter(m => !usedMissionKeys.has(missionKey(m)));
+      const unseen = all.filter(m => (!usedMissionKeys.has(missionKey(m)) || m.repeatForOthers));
       // Fresh tasks first; pair preference never bypasses repetition restrictions.
       const available = unseen.length ? unseen : oldestMissionChoices(all);
       const category = available.filter(matchesCategory);
@@ -134,14 +137,23 @@ export function selectMission(state, bank, suit, value) {
     function getRandomMissionFromPool(phase, suit, value) {
       const isPicture = ['10', 'J', 'Q', 'K', 'A'].includes(value);
       const allowed = mission => (phase !== 1 || (mission.round || 1) === (currentRound === 1 ? 1 : 2))
-        && isMissionAllowedByEquipment(mission) && isMissionAllowedForTurn(mission, suit);
+        && isMissionAllowedByEquipment(mission) && isMissionAllowedForTurn(mission, suit)
+        && (phase !== 3 || (mission.stagePosition !== 'start' || getCurrentAbsoluteTurnIndex() < state.players.length)
+          && (mission.stagePosition !== 'end' || getCurrentAbsoluteTurnIndex() >= getTotalTurnsInPhase() - Math.min(3,state.players.length)));
       const phasePool = activeMissionsPool[phase] || {};
       const preferred = isPicture ? (activePictureCardsPool[value] || []) : (phasePool[suit] || []);
       const phasePictures = (cardValuesByPhase[phase] || []).flatMap(v => activePictureCardsPool[v] || []);
-      const all = eligibleMissionChoices([...Object.values(phasePool).flat(), ...phasePictures].filter(allowed));
+      let all = eligibleMissionChoices([...Object.values(phasePool).flat(), ...phasePictures].filter(allowed));
+      // Reserve the opening and closing windows before suit/category preferences.
+      if (phase === 3) {
+        const position = getCurrentAbsoluteTurnIndex() === 0 ? 'start'
+          : getCurrentAbsoluteTurnIndex() >= getTotalTurnsInPhase() - Math.min(3,state.players.length) ? 'end' : null;
+        const priority = all.filter(m => m.stagePosition === position && !usedMissionKeys.has(missionKey(m)));
+        if (priority.length) all = priority;
+      }
       if (currentMode === 'couple') return recordMissionDraw(selectCoupleMission(all, phase));
       const preferredKeys = new Set(preferred.map(missionKey));
-      const unseen = all.filter(m => !usedMissionKeys.has(missionKey(m)));
+      const unseen = all.filter(m => (!usedMissionKeys.has(missionKey(m)) || m.repeatForOthers));
       let choices = unseen.filter(m => preferredKeys.has(missionKey(m)));
       if (!choices.length) choices = unseen.length ? unseen : oldestMissionChoices(all);
       const mission = choices.length ? choices[Math.floor(Math.random() * choices.length)] : null;
@@ -150,6 +162,6 @@ export function selectMission(state, bank, suit, value) {
 
 
  const mission=getRandomMissionFromPool(state.phase,suit,value);
- Object.assign(state,{used:[...usedMissionKeys],last:lastMissionKey,lastPlayer:[...missionLastPlayer],lastDraw:[...missionLastDraw],sequence:missionDrawSequence});
+ Object.assign(state,{used:[...usedMissionKeys],last:lastMissionKey,lastPlayer:[...missionLastPlayer],lastDraw:[...missionLastDraw],sequence:missionDrawSequence,missionPlayers:[...missionPlayers]});
  return mission;
 }

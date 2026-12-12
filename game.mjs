@@ -17,7 +17,14 @@ export function pickSurprise(state, rng=randomInt){
  const kinds=state.equipment.chaser?['remove','shot','choice']:['remove'];
  const type=kinds[rng(kinds.length)];
  let targets;
- if(rng(100)<15){targets=state.players.map((_,i)=>i);state.surpriseLast=null;state.surpriseStreak=0;}
+ const audienceRoll=rng(100);
+ if(audienceRoll<15){targets=state.players.map((_,i)=>i);state.surpriseLast=null;state.surpriseStreak=0;}
+ else if(n>=3 && audienceRoll<50){
+  const count=2+rng(Math.min(3,n-1)-1),available=state.players.map((_,i)=>i);
+  targets=[];
+  while(targets.length<count)targets.push(available.splice(rng(available.length),1)[0]);
+  state.surpriseLast=null;state.surpriseStreak=0;
+ }
  else {
   let actor;
   const last=state.surpriseLast;
@@ -38,11 +45,11 @@ export function applyAction(state,action,input,bank,settings={eventChance:[30,40
  if(input.revision!==state.revision)throw new GameError('המשחק התעדכן בחלון אחר. מרעננים את התור.',409);
  let message='';
  state.removedCounts??=state.players.map(()=>0);
- if(state.event&&action!=='event')throw new GameError('בחרו אפשרות בחלונית או דלגו.');
+ if(state.event&&action!=='event')throw new GameError('בחרו צ׳ייסר או הסרת פריט לבוש בחלונית ההפתעה.');
  if(action==='event'){
-  if(!state.event||!['remove','shot','restore','skip'].includes(input.choice))throw new GameError('בחירה לא תקינה.');
+  if(!state.event||!['remove','shot','restore'].includes(input.choice))throw new GameError('בחירה לא תקינה.');
   const type=state.event.type;
-  const allowed={choice:['remove','shot','skip'],remove:['remove','skip'],shot:['shot','skip'],restore:['restore','skip']};
+  const allowed={choice:['remove','shot'],remove:['remove','shot'],shot:['remove','shot'],restore:['restore']};
   if(!allowed[type]?.includes(input.choice)||input.choice==='shot'&&!state.equipment.chaser)throw new GameError('האפשרות אינה זמינה.');
   // Legacy saved events address the current turn; new group events resolve one person at a time.
   const pending=state.event.pending||[state.turn],actor=pending[0];

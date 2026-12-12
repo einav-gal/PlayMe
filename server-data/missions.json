@@ -25,136 +25,19 @@
           "round": 1
         },
         {
-          "id": "requested_v225_receive_couple",
+          "id": "collection_v3_blind_texture",
           "participation": "pair",
-          "modes": [
-            "couple"
-          ],
           "stripAction": "",
-          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳, ובקשו מהפרטנר לעסות אותו.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 2
-        },
-        {
-          "id": "requested_v225_receive_foursome",
-          "participation": "pair",
-          "modes": [
-            "foursome"
-          ],
-          "stripAction": "",
-          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף או משתתפת לעסות אותו. אפשר להזמין משתתפים נוספים להצטרף.",
+          "touchAction": "ניחוש מרקמים וטעמים: הפרטנר למשימה עוטה כיסוי עיניים. הניחו בכף ידו או בעדינות על שפתיו חפצים נקיים שמתאימים למגע בפה או מעט מזון בטעמים שונים, לבחירתכם. הוא מנסה לזהות אותם לפי המגע או הטעם.",
           "oilStatus": "ללא ציוד",
           "isOil": false,
           "durationSec": 60,
           "durationText": "⏱️ דקה",
           "round": 2,
-          "partnerChoice": true
-        },
-        {
-          "id": "requested_v225_receive_group",
-          "participation": "pair",
-          "modes": [
-            "group"
-          ],
-          "stripAction": "",
-          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף אחד או כמה משתתפים להעניק לכם אותו יחד.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 2,
-          "partnerChoice": true
-        },
-        {
-          "id": "requested_v225_give_couple",
-          "participation": "pair",
-          "modes": [
-            "couple"
-          ],
-          "stripAction": "",
-          "touchAction": "מסאז׳ במתנה: העניקו לפרטנר מסאז׳ באזור בגוף שיבחר.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 2
-        },
-        {
-          "id": "requested_v225_give_foursome",
-          "participation": "pair",
-          "modes": [
-            "foursome"
-          ],
-          "stripAction": "",
-          "touchAction": "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מכם מסאז׳, והזמינו משתתף נוסף להצטרף אליכם. מקבל המסאז׳ יבחר את האזורים.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 2,
-          "partnerChoice": true
-        },
-        {
-          "id": "requested_v225_give_group",
-          "participation": "pair",
-          "modes": [
-            "group"
-          ],
-          "stripAction": "",
-          "touchAction": "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מסאז׳, והזמינו עוד משתתף או שניים לעסות יחד איתכם. מקבל המסאז׳ יבחר את האזורים.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 2,
-          "partnerChoice": true
-        },
-        {
-          "id": "requested_v225_scalp_couple",
-          "participation": "pair",
-          "modes": [
-            "couple"
-          ],
-          "stripAction": "",
-          "touchAction": "עיסוי קרקפת: עסו בעדינות את הקרקפת של הפרטנר בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 1
-        },
-        {
-          "id": "requested_v225_scalp_foursome",
-          "participation": "pair",
-          "modes": [
-            "foursome"
-          ],
-          "stripAction": "",
-          "touchAction": "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 1,
-          "partnerChoice": true
-        },
-        {
-          "id": "requested_v225_scalp_group",
-          "participation": "pair",
-          "modes": [
-            "group"
-          ],
-          "stripAction": "",
-          "touchAction": "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 60,
-          "durationText": "⏱️ דקה",
-          "round": 1,
-          "partnerChoice": true
+          "equipmentExplicit": true,
+          "requiredEquipmentAll": [
+            "blindfold"
+          ]
         }
       ],
       "♦": [
@@ -342,7 +225,8 @@
           "durationSec": 120,
           "durationText": "⏱️ שתי דקות",
           "clothingDuringTask": true,
-          "songId": "hat"
+          "songId": "hat",
+          "youtubeUrl": "https://www.youtube.com/watch?v=4b04jq7NB1s"
         },
         {
           "id": "collection_v3_silent_scene",
@@ -368,7 +252,7 @@
             "couple"
           ],
           "stripAction": "",
-          "touchAction": "מי נוגע?: כסו את עיניכם. הפרטנר יעסה בכל פעם אזור אחר בגוף.",
+          "touchAction": "מי נוגע?: כסו את עיניכם. הפרטנר יעסה בכל פעם אזור אחר בגוף. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
           "oilStatus": "כיסוי עיניים",
           "isOil": false,
           "durationSec": 60,
@@ -377,7 +261,13 @@
           "requiredEquipmentAll": [
             "blindfold"
           ],
-          "equipmentExplicit": true
+          "equipmentExplicit": true,
+          "repeatForOthers": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
         },
         {
           "id": "requested_v225_who_foursome",
@@ -386,7 +276,7 @@
             "foursome"
           ],
           "stripAction": "",
-          "touchAction": "מי נוגע?: כסו את עיניכם. שלושת המשתתפים האחרים יעסו כל אחד אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור.",
+          "touchAction": "מי נוגע?: כסו את עיניכם. שלושת המשתתפים האחרים יעסו כל אחד אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
           "oilStatus": "כיסוי עיניים",
           "isOil": false,
           "durationSec": 60,
@@ -396,7 +286,13 @@
           "requiredEquipmentAll": [
             "blindfold"
           ],
-          "equipmentExplicit": true
+          "equipmentExplicit": true,
+          "repeatForOthers": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
         },
         {
           "id": "requested_v225_who_group",
@@ -405,7 +301,7 @@
             "group"
           ],
           "stripAction": "",
-          "touchAction": "מי נוגע?: כסו את עיניכם. עד שלושה משתתפים אחרים ייבחרו בשקט, וכל אחד יעסה אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור.",
+          "touchAction": "מי נוגע?: כסו את עיניכם. עד שלושה משתתפים אחרים ייבחרו בשקט, וכל אחד יעסה אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
           "oilStatus": "כיסוי עיניים",
           "isOil": false,
           "durationSec": 60,
@@ -415,51 +311,125 @@
           "requiredEquipmentAll": [
             "blindfold"
           ],
-          "equipmentExplicit": true
+          "equipmentExplicit": true,
+          "repeatForOthers": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
         },
         {
-          "id": "requested_v225_kiss_couple",
+          "id": "requested_v225_give_couple",
           "participation": "pair",
           "modes": [
             "couple"
           ],
           "stripAction": "",
-          "touchAction": "הנשיקה האולטימטיבית: העניקו לפרטנר את הנשיקה האולטימטיבית בעיניכם.",
+          "touchAction": "מסאז׳ במתנה: העניקו לפרטנר מסאז׳ באזור בגוף שיבחר. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
           "oilStatus": "ללא ציוד",
           "isOil": false,
           "durationSec": 60,
           "durationText": "⏱️ דקה",
-          "round": 1
+          "round": 2,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
         },
         {
-          "id": "requested_v225_kiss_foursome",
+          "id": "requested_v225_give_foursome",
           "participation": "pair",
           "modes": [
             "foursome"
           ],
           "stripAction": "",
-          "touchAction": "הנשיקה האולטימטיבית: הזמינו אחד המשתתפים להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.",
+          "touchAction": "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מכם מסאז׳, והזמינו משתתף נוסף להצטרף אליכם. מקבל המסאז׳ יבחר את האזורים. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
           "oilStatus": "ללא ציוד",
           "isOil": false,
           "durationSec": 60,
           "durationText": "⏱️ דקה",
-          "round": 1,
-          "partnerChoice": true
+          "round": 2,
+          "partnerChoice": true,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
         },
         {
-          "id": "requested_v225_kiss_group",
+          "id": "requested_v225_give_group",
           "participation": "pair",
           "modes": [
             "group"
           ],
           "stripAction": "",
-          "touchAction": "הנשיקה האולטימטיבית: בחרו משתתף או משתתפת שירצו להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.",
+          "touchAction": "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מסאז׳, והזמינו עוד משתתף או שניים לעסות יחד איתכם. מקבל המסאז׳ יבחר את האזורים. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 2,
+          "partnerChoice": true,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
+        },
+        {
+          "id": "requested_v225_scalp_couple",
+          "participation": "pair",
+          "modes": [
+            "couple"
+          ],
+          "stripAction": "",
+          "touchAction": "עיסוי קרקפת: עסו בעדינות את הקרקפת של הפרטנר בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
           "oilStatus": "ללא ציוד",
           "isOil": false,
           "durationSec": 60,
           "durationText": "⏱️ דקה",
           "round": 1,
-          "partnerChoice": true
+          "repeatForOthers": true
+        },
+        {
+          "id": "requested_v225_scalp_foursome",
+          "participation": "pair",
+          "modes": [
+            "foursome"
+          ],
+          "stripAction": "",
+          "touchAction": "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 1,
+          "partnerChoice": true,
+          "repeatForOthers": true
+        },
+        {
+          "id": "requested_v225_scalp_group",
+          "participation": "pair",
+          "modes": [
+            "group"
+          ],
+          "stripAction": "",
+          "touchAction": "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 1,
+          "partnerChoice": true,
+          "repeatForOthers": true
         }
       ],
       "♦": [
@@ -493,7 +463,8 @@
           "durationSec": 120,
           "durationText": "⏱️ שתי דקות",
           "audience": "female",
-          "songId": "getiton"
+          "songId": "getiton",
+          "youtubeUrl": "https://www.youtube.com/watch?v=AqPBfbLoF_M"
         }
       ],
       "♣": [
@@ -551,22 +522,11 @@
           "durationSec": 120,
           "durationText": "⏱️ שתי דקות",
           "audience": "female",
-          "songId": "healing"
+          "songId": "healing",
+          "youtubeUrl": "https://www.youtube.com/watch?v=rjlSiASsUIs"
         }
       ],
       "♠": [
-        {
-          "id": "agreed_v6_chest",
-          "participation": "pair",
-          "stripAction": "",
-          "touchAction": "עיסוי בחזה: הענק עיסוי בחזה לפרטנרית למשימה, מעל הבגדים או מתחתיהם, לפי הסכמה.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 90,
-          "durationText": "⏱️ דקה וחצי",
-          "audience": "male",
-          "partnerGender": "female"
-        },
         {
           "id": "round_v8_sway",
           "participation": "solo",
@@ -577,7 +537,8 @@
           "durationSec": 120,
           "durationText": "⏱️ שתי דקות",
           "songId": "sexy",
-          "audience": "male"
+          "audience": "male",
+          "youtubeUrl": "https://www.youtube.com/watch?v=u49L-Nu0gGo"
         },
         {
           "id": "collection_v3_slowdance",
@@ -588,18 +549,6 @@
           "isOil": false,
           "durationSec": 90,
           "durationText": "⏱️ דקה וחצי"
-        },
-        {
-          "id": "requested_v26_chest_female",
-          "participation": "pair",
-          "stripAction": "",
-          "touchAction": "עיסוי בחזה: העניקי עיסוי בחזה לפרטנר למשימה, מעל הבגדים או מתחתיהם, לפי הסכמה.",
-          "oilStatus": "ללא ציוד",
-          "isOil": false,
-          "durationSec": 90,
-          "durationText": "⏱️ דקה וחצי",
-          "audience": "female",
-          "partnerGender": "male"
         }
       ]
     },
@@ -648,11 +597,148 @@
           "durationText": "⏱️ דקה",
           "round": 1,
           "partnerChoice": true
+        },
+        {
+          "id": "requested_v225_receive_couple",
+          "participation": "pair",
+          "modes": [
+            "couple"
+          ],
+          "stripAction": "",
+          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳, ובקשו מהפרטנר לעסות אותו. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 2,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
+        },
+        {
+          "id": "requested_v225_receive_foursome",
+          "participation": "pair",
+          "modes": [
+            "foursome"
+          ],
+          "stripAction": "",
+          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף או משתתפת לעסות אותו. אפשר להזמין משתתפים נוספים להצטרף. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 2,
+          "partnerChoice": true,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
+        },
+        {
+          "id": "requested_v225_receive_group",
+          "participation": "pair",
+          "modes": [
+            "group"
+          ],
+          "stripAction": "",
+          "touchAction": "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף אחד או כמה משתתפים להעניק לכם אותו יחד. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 2,
+          "partnerChoice": true,
+          "repeatForOthers": true,
+          "equipmentExplicit": true,
+          "optionalEquipment": [
+            "oil",
+            "silk",
+            "blindfold"
+          ]
+        },
+        {
+          "id": "requested_v225_kiss_couple",
+          "participation": "pair",
+          "modes": [
+            "couple"
+          ],
+          "stripAction": "",
+          "touchAction": "הנשיקה האולטימטיבית: העניקו לפרטנר את הנשיקה האולטימטיבית בעיניכם.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 1,
+          "stagePosition": "start"
+        },
+        {
+          "id": "requested_v225_kiss_foursome",
+          "participation": "pair",
+          "modes": [
+            "foursome"
+          ],
+          "stripAction": "",
+          "touchAction": "הנשיקה האולטימטיבית: הזמינו אחד המשתתפים להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 1,
+          "partnerChoice": true,
+          "stagePosition": "start"
+        },
+        {
+          "id": "requested_v225_kiss_group",
+          "participation": "pair",
+          "modes": [
+            "group"
+          ],
+          "stripAction": "",
+          "touchAction": "הנשיקה האולטימטיבית: בחרו משתתף או משתתפת שירצו להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 60,
+          "durationText": "⏱️ דקה",
+          "round": 1,
+          "partnerChoice": true,
+          "stagePosition": "start"
         }
       ],
       "♦": [],
       "♣": [],
-      "♠": []
+      "♠": [
+        {
+          "id": "agreed_v6_chest",
+          "participation": "pair",
+          "stripAction": "",
+          "touchAction": "עיסוי בחזה: הענק עיסוי בחזה לפרטנרית למשימה, מעל הבגדים או מתחתיהם, לפי הסכמה.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 90,
+          "durationText": "⏱️ דקה וחצי",
+          "audience": "male",
+          "partnerGender": "female"
+        },
+        {
+          "id": "requested_v26_chest_female",
+          "participation": "pair",
+          "stripAction": "",
+          "touchAction": "עיסוי בחזה: העניקי עיסוי בחזה לפרטנר למשימה, מעל הבגדים או מתחתיהם, לפי הסכמה.",
+          "oilStatus": "ללא ציוד",
+          "isOil": false,
+          "durationSec": 90,
+          "durationText": "⏱️ דקה וחצי",
+          "audience": "female",
+          "partnerGender": "male"
+        }
+      ]
     }
   },
   "pictures": {
@@ -666,20 +752,11 @@
         "isOil": false,
         "durationSec": 120,
         "durationText": "⏱️ שתי דקות",
-        "songId": "dirtydancing"
+        "songId": "dirtydancing",
+        "youtubeUrl": "https://www.youtube.com/watch?v=4BQLE_RrTSU"
       }
     ],
     "J": [
-      {
-        "id": "collection_v3_blind_texture",
-        "participation": "pair",
-        "stripAction": "",
-        "touchAction": "ניחוש מרקמים וטעמים: הפרטנר למשימה עוטה כיסוי עיניים. הניחו בכף ידו או בעדינות על שפתיו חפצים נקיים שמתאימים למגע בפה או מעט מזון בטעמים שונים, לבחירתכם. הוא מנסה לזהות אותם לפי המגע או הטעם.",
-        "oilStatus": "ללא ציוד",
-        "isOil": false,
-        "durationSec": 60,
-        "durationText": "⏱️ דקה"
-      },
       {
         "id": "collection_v3_body",
         "participation": "pair",
@@ -757,7 +834,7 @@
         "id": "collection_v3_scarf_flow",
         "participation": "pair",
         "stripAction": "",
-        "touchAction": "צעיף בתנועה: השתמשו בצעיף כדי ללטף את בן או בת הזוג.",
+        "touchAction": "צעיף בתנועה: השתמשו בצעיף כדי ללטף את בן או בת הזוג בכל הגוף.",
         "oilStatus": "צעיף",
         "isOil": false,
         "durationSec": 60,
@@ -774,7 +851,8 @@
         "oilStatus": "ללא ציוד",
         "isOil": false,
         "durationSec": 90,
-        "durationText": "⏱️ דקה וחצי"
+        "durationText": "⏱️ דקה וחצי",
+        "stagePosition": "end"
       },
       {
         "id": "requested_v20_whip_feather",
@@ -1173,7 +1251,6 @@
     "סלואו שקט: הובילו את הפרטנר למשימה בריקוד איטי עם מוזיקה לבחירתכם. בחרו יחד את המרחק ביניכם.": "Slow dance: Lead your task partner in a slow dance with music of your choice. Decide together how close to stand.",
     "סקס אוראלי: הענק/י סקס אוראלי לבן/בת זוגך.": "Oral sex: Give your partner oral sex.",
     "עיסוי בחזה: העניקי עיסוי בחזה לפרטנר למשימה, מעל הבגדים או מתחתיהם, לפי הסכמה.": "Chest massage: Give your male task partner a chest massage, over or under clothing as agreed.",
-    "צעיף בתנועה: השתמשו בצעיף כדי ללטף את בן או בת הזוג.": "Scarf in motion: Use a scarf to stroke your partner.",
     "סקס אוראלי: הענק/י סקס אוראלי לבן/בת זוגך, תוך הסבר מה גורם לה/לו עונג.": "Oral sex: Give your partner oral sex while explaining what gives them pleasure.",
     "צעיף": "Scarf",
     "עיסוי בחזה: העניקו עיסוי בחזה לפרטנרית למשימה.": "Chest massage: Give your female task partner a chest massage.",
@@ -1198,21 +1275,22 @@
     "רגע לפני נשיקה: שאלו את הפרטנר אם מתאים לו להתקרב לנשיקה. אם כן, התקרבו לאט ושמרו על קשר עין. עצרו לרגע לפני הנשיקה ותנו לפרטנר לבחור אם להשלים אותה או להסתפק בחיוך.": "Just before a kiss: Ask your partner if they would like to lean in for a kiss. If so, move closer slowly and keep eye contact. Pause just before the kiss and let your partner choose whether to complete it or simply smile.",
     "מסלול נוצה: העבירו נוצה או קצה צעיף על כל גופו של הפרטנר, מעל הבגדים או מתחתיהם, לפי הסכמה.": "Feather trail: Move a feather or the edge of a scarf over your partner’s whole body, over or under clothing as agreed.",
     "משימת נוצה: העבירו נוצה על כל הגוף של הפרטנר בהסכמה.": "Feather task: Move a feather over your partner’s whole body with their consent.",
-    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳, ובקשו מהפרטנר לעסות אותו.": "Your massage: Choose a body area where you would like a massage and ask your partner to massage it.",
-    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף או משתתפת לעסות אותו. אפשר להזמין משתתפים נוספים להצטרף.": "Your massage: Choose a body area where you would like a massage and invite a participant to massage it. You can invite more participants to join.",
-    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף אחד או כמה משתתפים להעניק לכם אותו יחד.": "Your massage: Choose a body area where you would like a massage and invite one or more participants to give you a massage together.",
-    "מסאז׳ במתנה: העניקו לפרטנר מסאז׳ באזור בגוף שיבחר.": "A massage gift: Give your partner a massage on a body area they choose.",
-    "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מכם מסאז׳, והזמינו משתתף נוסף להצטרף אליכם. מקבל המסאז׳ יבחר את האזורים.": "A massage gift: Choose a participant to receive a massage and invite another participant to join you. The recipient chooses the areas.",
-    "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מסאז׳, והזמינו עוד משתתף או שניים לעסות יחד איתכם. מקבל המסאז׳ יבחר את האזורים.": "A massage gift: Choose a participant to receive a massage and invite one or two others to join you. The recipient chooses the areas.",
-    "מי נוגע?: כסו את עיניכם. הפרטנר יעסה בכל פעם אזור אחר בגוף.": "Who is touching?: Cover your eyes. Your partner will massage a different body area each time.",
-    "מי נוגע?: כסו את עיניכם. שלושת המשתתפים האחרים יעסו כל אחד אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור.": "Who is touching?: Cover your eyes. Each of the other three participants massages a different area agreed on beforehand. Try to identify who is massaging each area.",
-    "מי נוגע?: כסו את עיניכם. עד שלושה משתתפים אחרים ייבחרו בשקט, וכל אחד יעסה אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור.": "Who is touching?: Cover your eyes. Up to three other participants are chosen silently, and each massages a different area agreed on beforehand. Try to identify who is massaging each area.",
     "חילופי בגדים: יש לכם דקה להחליף ביניכם את הבגדים, כולל הבגדים התחתונים. כשהזמן נגמר, הציגו זה לזו את המראה החדש.": "Clothes swap: You have one minute to swap clothes with each other, including underwear. When time is up, show each other your new look.",
     "חילופי בגדים: בחרו משתתף או משתתפת וצאו יחד לחדר אחר. יש לכם דקה להחליף ביניכם את הבגדים, כולל הבגדים התחתונים, ולחזור בתלבושת החדשה.": "Clothes swap: Choose a participant and go to another room together. You have one minute to swap clothes, including underwear, and return in your new outfits.",
     "הנשיקה האולטימטיבית: העניקו לפרטנר את הנשיקה האולטימטיבית בעיניכם.": "The ultimate kiss: Give your partner what you consider the ultimate kiss.",
     "הנשיקה האולטימטיבית: הזמינו אחד המשתתפים להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.": "The ultimate kiss: Invite a participant to demonstrate what you consider the ultimate kiss with you.",
     "הנשיקה האולטימטיבית: בחרו משתתף או משתתפת שירצו להדגים איתכם את הנשיקה האולטימטיבית בעיניכם.": "The ultimate kiss: Choose a willing participant to demonstrate what you consider the ultimate kiss with you.",
     "עיסוי קרקפת: עסו בעדינות את הקרקפת של הפרטנר בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.": "Scalp massage: Gently massage your partner’s scalp with your fingertips and fingernails, using pressure they enjoy, for one minute.",
-    "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.": "Scalp massage: Choose a participant who agrees to a massage and gently massage their scalp with your fingertips and fingernails, using pressure they enjoy, for one minute."
+    "עיסוי קרקפת: בחרו משתתף שמסכים לקבל עיסוי, ועסו בעדינות את הקרקפת שלו בעזרת קצות האצבעות והציפורניים, בלחץ שנעים לו, במשך דקה.": "Scalp massage: Choose a participant who agrees to a massage and gently massage their scalp with your fingertips and fingernails, using pressure they enjoy, for one minute.",
+    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳, ובקשו מהפרטנר לעסות אותו. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Your massage: Choose a body area where you would like a massage and ask your partner to massage it. You may use massage oil, feathers, scarves or a blindfold.",
+    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף או משתתפת לעסות אותו. אפשר להזמין משתתפים נוספים להצטרף. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Your massage: Choose a body area where you would like a massage and invite a participant to massage it. You can invite more participants to join. You may use massage oil, feathers, scarves or a blindfold.",
+    "המסאז׳ שלך: בחרו אזור בגוף שבו תרצו לקבל מסאז׳ והזמינו משתתף אחד או כמה משתתפים להעניק לכם אותו יחד. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Your massage: Choose a body area where you would like a massage and invite one or more participants to give you a massage together. You may use massage oil, feathers, scarves or a blindfold.",
+    "מסאז׳ במתנה: העניקו לפרטנר מסאז׳ באזור בגוף שיבחר. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "A massage gift: Give your partner a massage on a body area they choose. You may use massage oil, feathers, scarves or a blindfold.",
+    "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מכם מסאז׳, והזמינו משתתף נוסף להצטרף אליכם. מקבל המסאז׳ יבחר את האזורים. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "A massage gift: Choose a participant to receive a massage and invite another participant to join you. The recipient chooses the areas. You may use massage oil, feathers, scarves or a blindfold.",
+    "מסאז׳ במתנה: בחרו משתתף או משתתפת שיקבלו מסאז׳, והזמינו עוד משתתף או שניים לעסות יחד איתכם. מקבל המסאז׳ יבחר את האזורים. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "A massage gift: Choose a participant to receive a massage and invite one or two others to join you. The recipient chooses the areas. You may use massage oil, feathers, scarves or a blindfold.",
+    "מי נוגע?: כסו את עיניכם. הפרטנר יעסה בכל פעם אזור אחר בגוף. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Who is touching?: Cover your eyes. Your partner will massage a different body area each time. You may use massage oil, feathers, scarves or a blindfold.",
+    "מי נוגע?: כסו את עיניכם. שלושת המשתתפים האחרים יעסו כל אחד אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Who is touching?: Cover your eyes. Each of the other three participants massages a different area agreed on beforehand. Try to identify who is massaging each area. You may use massage oil, feathers, scarves or a blindfold.",
+    "מי נוגע?: כסו את עיניכם. עד שלושה משתתפים אחרים ייבחרו בשקט, וכל אחד יעסה אזור אחר שסיכמתם עליו מראש. נסו לזהות מי מעסה כל אזור. ניתן להשתמש בשמן עיסוי, נוצות, צעיפים או כיסוי עיניים.": "Who is touching?: Cover your eyes. Up to three other participants are chosen silently, and each massages a different area agreed on beforehand. Try to identify who is massaging each area. You may use massage oil, feathers, scarves or a blindfold.",
+    "צעיף בתנועה: השתמשו בצעיף כדי ללטף את בן או בת הזוג בכל הגוף.": "Scarf in motion: Use a scarf to caress your partner all over their body."
   }
 }

@@ -25,15 +25,27 @@ test('group choice preserves independent decisions, progress on reload, and miss
  assert.throws(()=>applyAction(s,'event',{revision,choice:'remove'},{}));
  s=JSON.parse(JSON.stringify(s));assert.deepEqual(publicState(s,{}).event.pending,[1,2]);
  assert.throws(()=>applyAction(s,'next',{revision:s.revision},{}));
- act('shot');act('skip');assert.equal(s.event,null);assert.equal(s.turn,0);assert.deepEqual(s.removedCounts,[1,0,0]);
+ act('shot');act('remove');assert.equal(s.event,null);assert.equal(s.turn,0);assert.deepEqual(s.removedCounts,[1,0,1]);
 });
-test('specific surprise types reject wrong actions and attribute clothing to the selected person',()=>{
- const s=startGame(setup(3));s.event={type:'remove',targets:[2],pending:[2]};
+test('all surprise types permit swapping shot/removal, never skipping; restore stays separate',()=>{
+ for(const type of ['remove','shot','choice'])for(const choice of ['remove','shot']){
+  const s=startGame(setup(3));s.event={type,targets:[2],pending:[2]};
+  assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'skip'},{}));
+  applyAction(s,'event',{revision:s.revision,choice},{});
+  assert.equal(s.event,null);assert.deepEqual(s.removedCounts,[0,0,choice==='remove'?1:0]);
+ }
+ const s=startGame(setup(3));s.event={type:'restore',targets:[2],pending:[2]};s.removedCounts=[0,0,1];
  assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'shot'},{}));
- applyAction(s,'event',{revision:s.revision,choice:'remove'},{});assert.deepEqual(s.removedCounts,[0,0,1]);
- s.event={type:'restore',targets:[2],pending:[2]};applyAction(s,'event',{revision:s.revision,choice:'restore'},{});assert.deepEqual(s.removedCounts,[0,0,0]);
- s.event={type:'shot',targets:[1],pending:[1]};assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'remove'},{}));
- s.equipment.chaser=false;assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'shot'},{}));
- applyAction(s,'event',{revision:s.revision,choice:'skip'},{});assert.equal(s.event,null);
+ applyAction(s,'event',{revision:s.revision,choice:'restore'},{});assert.deepEqual(s.removedCounts,[0,0,0]);
+ s.equipment.chaser=false;s.event={type:'shot',targets:[1],pending:[1]};
+ assert.throws(()=>applyAction(s,'event',{revision:s.revision,choice:'shot'},{}));
+ applyAction(s,'event',{revision:s.revision,choice:'remove'},{});assert.equal(s.event,null);
  assert.equal(pickSurprise(s,rng(0,99,0)).type,'remove');
+});
+test('subset surprises choose two or three unique valid players, distinct from everyone',()=>{
+ for(let n=3;n<=8;n++)for(const size of [0,Math.min(3,n-1)-2]){
+  const s=startGame(setup(n)),e=pickSurprise(s,rng(0,30,size));
+  assert.equal(e.targets.length,size+2);assert.equal(new Set(e.targets).size,e.targets.length);
+  assert(e.targets.length<n);assert(e.targets.every(i=>i>=0&&i<n));assert.deepEqual(e.pending,e.targets);
+ }
 });
