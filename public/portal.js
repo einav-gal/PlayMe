@@ -1,6 +1,6 @@
 let language=localStorage.getItem('friction_language')||'he',session=null,email='',installPrompt=null,authMode=null;
 const $=id=>document.getElementById(id),tr=(he,en)=>language==='en'?en:he;
-function translate(){document.documentElement.lang=language;document.documentElement.dir=language==='en'?'ltr':'rtl';document.querySelectorAll('[data-he]').forEach(e=>e.textContent=e.dataset[language]);$('lang').textContent=language==='en'?'עברית':'English';if(authMode==='access-key')$('loginHint').textContent=tr('הזינו את קוד הגישה שקיבלתם מעינב.','Enter the access code you received from Einav.');if(session)showAccount();}
+function translate(){document.documentElement.lang=language;document.documentElement.dir=language==='en'?'ltr':'rtl';document.querySelectorAll('[data-he]').forEach(e=>e.textContent=e.dataset[language]);$('lang').textContent=language==='en'?'עברית':'English';if(authMode==='access-key')$('loginHint').textContent=tr('הזינו את קוד הגישה שקיבלתם.','Enter the access code you received.');if(session)showAccount();}
 $('lang').onclick=()=>{language=language==='en'?'he':'en';localStorage.setItem('friction_language',language);translate();};translate();
 async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',cache:'no-store',headers:data?{'Content-Type':'application/json','X-CSRF-Token':session?.csrf||''}:{},body:data?JSON.stringify(data):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error);return j;}
 function showAccount(){
