@@ -1,3 +1,9 @@
+# friction_V24
+
+Cumulative release. Direction-aware Next and setup arrows, English back arrows, Hebrew forward arrows, and mirrored English drawer placement/closed animation. Logical text and border alignment; automatic direction for player-name inputs. Long task/player text and English button labels wrap. Very narrow game controls and admin user rows wrap; modals remain scrollable within the viewport.
+
+Validation: client syntax and mocked DOM integration passed, including language switching; all four translation coverage tests passed. Browser installation was attempted but download access was denied, so mobile/desktop screenshots and visual overflow checks were not possible. Deploy the complete archive and refresh existing tabs to load these layout changes.
+
 # friction_V23
 
 Cumulative release. English review of all 62 built-in tasks and player-facing screens. Revised literal phrasing, gender-neutral English addressing, accessory labels, dynamic durations, accessibility labels, server errors and current-session music messaging. Preview language persists across pages. Surprise dialogs refresh when the language changes. Administration follows the selected account language; editable Hebrew and English fields remain separate. Sign-in emails include both languages. Offline navigation fallback supports the saved language.
