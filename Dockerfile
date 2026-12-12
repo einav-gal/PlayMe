@@ -2,7 +2,7 @@ FROM node:24-alpine
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev --ignore-scripts --no-audit --no-fund
-COPY server.mjs store.mjs engine.mjs game.mjs settings.mjs ./
+COPY mail.mjs server.mjs store.mjs engine.mjs game.mjs settings.mjs ./
 COPY public/ ./public/
 COPY server-data/ ./server-data/
 RUN mkdir /app/data && chown -R node:node /app/data

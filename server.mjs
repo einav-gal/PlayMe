@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {resendMailer} from './mail.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,dirname,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -26,11 +27,18 @@ export async function createApplication(config){
   await tx.prepare("DELETE FROM access_keys WHERE email IN (SELECT email FROM users WHERE role='admin' AND email<>?)").run(admin);
   await tx.prepare("UPDATE users SET role='player',active=0 WHERE role='admin' AND email<>?").run(admin);
   await tx.prepare("INSERT INTO users(email,role,active,created) VALUES(?,'admin',1,?) ON CONFLICT(email) DO UPDATE SET role='admin',active=1").run(admin,now());
-  if(authMode==='access-key'){
+  if(config.adminAccessKey){
+   if(!/^[A-Za-z0-9_-]{32,128}$/.test(config.adminAccessKey))throw new Error('Invalid ADMIN_ACCESS_KEY.');
    const digest=hash(config.adminAccessKey),old=await tx.prepare('SELECT digest FROM access_keys WHERE email=?').get(admin);
    if(!old||old.digest!==digest)await tx.prepare('DELETE FROM sessions WHERE email=?').run(admin);
    await tx.prepare('INSERT INTO access_keys(email,digest,created) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET digest=excluded.digest,created=excluded.created').run(admin,digest,now());
   }else await tx.prepare('DELETE FROM access_keys WHERE email=?').run(admin);
+  const previous=await tx.prepare('SELECT json FROM settings WHERE id=?').get('auth-policy');
+  if(authMode==='email'&&previous?.json!==JSON.stringify('email')){
+   await tx.prepare("DELETE FROM sessions WHERE email IN (SELECT email FROM users WHERE role='player')").run();
+   await tx.prepare("DELETE FROM access_keys WHERE email IN (SELECT email FROM users WHERE role='player')").run();
+  }
+  await tx.prepare('INSERT INTO settings VALUES(?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run('auth-policy',JSON.stringify(authMode));
  });
  async function audit(email,event,subject=''){(await db.prepare('INSERT INTO audit(email,event,subject,created) VALUES(?,?,?,?)').run(email,event,subject,now()));}
  async function rate(key,max,window){const k=hash(key),r=(await db.prepare('SELECT * FROM limits WHERE key=?').get(k));if(!r||r.reset<now()){(await db.prepare('INSERT INTO limits(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=1,reset=excluded.reset').run(k,now()+window));return;}if(r.count>=max)throw new GameError('יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.',429);(await db.prepare('UPDATE limits SET count=count+1 WHERE key=?').run(k));}
@@ -68,16 +76,18 @@ export async function createApplication(config){
    }
    const ip=config.trustProxy?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress;
    if(path==='/health'&&req.method==='GET')return response(res,200,{ok:true});
-   if(path==='/api/config'&&req.method==='GET')return response(res,200,{authMode});
+   if(path==='/api/config'&&req.method==='GET')return response(res,200,{authMode,adminKeyEnabled:!!config.adminAccessKey});
    if(path==='/api/auth/key'&&req.method==='POST'){
-    if(authMode!=='access-key')throw new GameError('דרך הכניסה הזו אינה פעילה.',404);
+    if(authMode!=='access-key'&&!config.adminAccessKey)throw new GameError('דרך הכניסה הזו אינה פעילה.',404);
     await rate('key-ip:'+ip,30,900000);
     const key=typeof input.key==='string'?input.key.trim():'';
-    if(!/^[A-Za-z0-9_-]{32,128}$/.test(key))throw new GameError('הקוד אינו תקין או שהגישה הסתיימה.',401);
+    const email=normalizeEmail(input.email);
+    if(!emailOK(email))throw new GameError('המייל או הקוד אינם תואמים, או שהגישה הסתיימה.',401);
+    if(!/^[A-Za-z0-9_-]{32,128}$/.test(key))throw new GameError('המייל או הקוד אינם תואמים, או שהגישה הסתיימה.',401);
     const sid=token(),csrf=token();
     const user=await db.transaction(async tx=>{
      const account=await tx.prepare('SELECT users.* FROM access_keys JOIN users USING(email) WHERE access_keys.digest=? AND users.active=1').get(hash(key));
-     if(!account||!entitlement(account))throw new GameError('הקוד אינו תקין או שהגישה הסתיימה.',401);
+     if(!account||account.email!==email||!entitlement(account)||(authMode==='email'&&account.role!=='admin'))throw new GameError('המייל או הקוד אינם תואמים, או שהגישה הסתיימה.',401);
      await tx.prepare('DELETE FROM sessions WHERE email=?').run(account.email);
      await tx.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hash(sid),account.email,csrf,now()+7*86400000);
      await tx.prepare('INSERT INTO audit(email,event,subject,created) VALUES(?,?,?,?)').run(account.email,'key-login','',now());
@@ -91,7 +101,7 @@ export async function createApplication(config){
     await rate('request-ip:'+ip,20,3600000);await rate('request-email:'+email,5,900000);
     if(!config.sendMail)throw new GameError('שירות הכניסה במייל עדיין לא הוגדר.',503);
     const u=(await db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email));
-    if(u){
+    if(u&&entitlement(u)){
      const code=String(randomInt(10000000,100000000));
      (await db.prepare('INSERT INTO codes(email,digest,expires,attempts) VALUES(?,?,?,0) ON CONFLICT(email) DO UPDATE SET digest=excluded.digest,expires=excluded.expires,attempts=0').run(email,hash(email+':'+code),now()+600000));
      try{await config.sendMail({to:email,code});}catch{(await db.prepare('DELETE FROM codes WHERE email=?').run(email));throw new GameError('לא ניתן לשלוח קוד כרגע. נסו שוב בהמשך.',503);}
@@ -105,7 +115,7 @@ export async function createApplication(config){
     if(!record||record.expires<now()||record.attempts>=5)throw new GameError('הקוד שגוי או שפג תוקפו.',401);
     (await db.prepare('UPDATE codes SET attempts=attempts+1 WHERE email=?').run(email));
     if(!equal(hash(email+':'+code),record.digest))throw new GameError('הקוד שגוי או שפג תוקפו.',401);
-    const u=(await db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email));if(!u)throw new GameError('אין גישה לחשבון.',403);
+    const u=(await db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email));if(!u||!entitlement(u))throw new GameError('אין גישה לחשבון.',403);
     const sid=token(),csrf=token();await db.transaction(async tx=>{await tx.prepare('DELETE FROM codes WHERE email=?').run(email);await tx.prepare('DELETE FROM sessions WHERE email=?').run(email);await tx.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hash(sid),email,csrf,now()+7*86400000);});
     res.setHeader('Set-Cookie',cookie(sid,7*86400));await audit(email,'login');return response(res,200,{ok:true,csrf,role:u.role});
    }
@@ -225,7 +235,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const origin=process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL||'';
  if(!origin.startsWith('https://')&&!(process.env.ALLOW_HTTP_LOCALHOST==='1'&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))throw new Error('Set APP_ORIGIN to the dedicated HTTPS origin.');
  let sendMail=null;
- if(process.env.SMTP_HOST&&process.env.SMTP_USER&&process.env.SMTP_PASSWORD&&process.env.MAIL_FROM){
+ if(process.env.RESEND_API_KEY){
+  sendMail=resendMailer({apiKey:process.env.RESEND_API_KEY,from:process.env.MAIL_FROM});
+ }else if(process.env.SMTP_HOST&&process.env.SMTP_USER&&process.env.SMTP_PASSWORD&&process.env.MAIL_FROM){
   const {default:nodemailer}=await import('nodemailer');const port=Number(process.env.SMTP_PORT||587);
   const transport=nodemailer.createTransport({host:process.env.SMTP_HOST,port,secure:port===465,requireTLS:port!==465,auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD},connectionTimeout:10000,socketTimeout:15000});
   sendMail=({to,code})=>transport.sendMail({from:process.env.MAIL_FROM,to,subject:'קוד הכניסה שלך ל־FRICTION',text:`קוד הכניסה שלך: ${code}\nהקוד תקף לעשר דקות. אם לא ביקשת להתחבר, אפשר להתעלם מההודעה.`});

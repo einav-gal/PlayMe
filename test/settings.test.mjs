@@ -34,7 +34,7 @@ test('public preview exposes only six curated tasks; settings are authenticated,
  try{
   for(const path of ['/demo','/demo.js','/demo.css','/admin-settings.js','/admin.js','/online.js','/missions.js'])assert.equal((await request(path)).status,200,path);
   let demo=(await request('/api/demo?id=other&phase=3')).body;assert.equal(demo.missions.length,6);assert.deepEqual(demo.missions.map(m=>m.phase),[1,1,2,2,3,3]);assert(!('translations'in demo));assert.equal((await request('/api/game')).status,401);assert.equal((await request('/api/admin/settings')).status,401);assert.equal((await request('/demo')).status,200);
-  const login=await request('/api/auth/key',{key}),headers={Cookie:login.cookie.split(';')[0],'X-CSRF-Token':login.body.csrf};let cfg=(await request('/api/admin/settings',null,headers)).body;
+  const login=await request('/api/auth/key',{key,email:'owner@example.com'}),headers={Cookie:login.cookie.split(';')[0],'X-CSRF-Token':login.body.csrf};let cfg=(await request('/api/admin/settings',null,headers)).body;
   assert.equal((await request('/api/admin/settings',cfg,{Cookie:headers.Cookie})).status,403);
   cfg.purchaseUrl='https://example.com/purchase';cfg.equipment.push({key:'custom',label:'פריט בדיקה',english:'Test item',icon:'✦',enabled:true});assert.equal((await request('/api/admin/settings',cfg,headers)).status,200);
   const ids=(await request('/api/demo')).body.missions.map(m=>m.id);assert.deepEqual(ids,demo.missions.map(m=>m.id));assert.equal((await request('/api/demo')).body.purchaseUrl,cfg.purchaseUrl);
