@@ -58,13 +58,13 @@ export async function createApplication(config){
  function response(res,status,obj){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj));}
  const cookie=(val,age)=>`friction_session=${val}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${secure?'; Secure':''}`;
  async function body(req){let bytes=0,text='';for await(const part of req){bytes+=part.length;if(bytes>65536)throw new GameError('הבקשה גדולה מדי.',413);text+=part;}try{const data=JSON.parse(text||'{}');if(!data||Array.isArray(data)||typeof data!=='object')throw 0;return data;}catch{throw new GameError('בקשה לא תקינה.');}}
- const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+ const mime={'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
  function file(res,name){const path=resolve(root,'public',name);res.writeHead(200,{'Content-Type':mime[extname(name)]||'text/plain'});res.end(readFileSync(path));}
  let pending=Promise.resolve();
  const serialized=fn=>{const result=pending.then(fn);pending=result.catch(()=>{});return result;};
  const handle=async(req,res,input)=>{
   res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000');
   try{
    const path=new URL(req.url,'http://localhost').pathname;
@@ -77,7 +77,7 @@ export async function createApplication(config){
    if(req.method==='GET'&&path==='/address.js')return file(res,'address.js');
    const ip=config.trustProxy?String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress;
    if(req.method==='GET'&&/^\/equipment\/(oil|blindfold|chaser|toys|whip|vibrators|silk|ice)\.webp$/.test(path))return file(res,path.slice(1));
-   if(req.method==='GET'&&/^\/roles\/(man|woman|unisex)\.(?:webp|svg)$/.test(path))return file(res,path.slice(1));
+   if(req.method==='GET'&&/^\/roles\/(man|woman|unisex)(?:-v19)?\.(?:webp|svg)$/.test(path))return file(res,path.slice(1));
    if(path==='/health'&&req.method==='GET')return response(res,200,{ok:true});
    if(path==='/api/config'&&req.method==='GET')return response(res,200,{authMode,adminKeyEnabled:!!config.adminAccessKey});
    if(path==='/api/auth/key'&&req.method==='POST'){
@@ -221,7 +221,7 @@ export async function createApplication(config){
    if(path==='/game'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'game.html');}
    if(path==='/missions'){if(!u||!entitlement(u)){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'missions.html');}
    if(path==='/admin'){if(!u||u.role!=='admin'){res.writeHead(302,{Location:'/'});return res.end();}return file(res,'admin.html');}
-   const files={'/setup-viewport.js':'setup-viewport.js','/demo.js':'demo.js','/demo.css':'demo.css','/admin-settings.js':'admin-settings.js','/missions.js':'missions.js','/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
+   const files={'/fonts.css':'fonts.css','/fonts/assistant-v21.ttf':'fonts/assistant-v21.ttf','/setup-viewport.js':'setup-viewport.js','/demo.js':'demo.js','/demo.css':'demo.css','/admin-settings.js':'admin-settings.js','/missions.js':'missions.js','/':'index.html','/portal.js':'portal.js','/portal.css':'portal.css','/online.js':'online.js','/admin.js':'admin.js','/manifest.webmanifest':'manifest.webmanifest','/icon.svg':'icon.svg','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/sw.js':'sw.js','/offline.html':'offline.html'};
    if(files[path])return file(res,files[path]);
    throw new GameError('העמוד לא נמצא.',404);
   }catch(e){if(!(e instanceof GameError))console.error('Request failed:',e.name);if(!res.headersSent)response(res,e.status||500,{error:e instanceof GameError?e.message:'אירעה תקלה. נסו שוב.'});else res.end();}

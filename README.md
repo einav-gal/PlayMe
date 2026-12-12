@@ -1,3 +1,15 @@
+# friction_V21
+
+Cumulative release. Bundled Assistant variable font (Hebrew and Latin, weights 200–800) in public/fonts with its SIL Open Font License. Game, login, demo and administration load the font locally without Google Fonts. Installed version appears near the top of the administrator panel only. Upload the complete release and redeploy to update an existing installation.
+
+# friction_V20
+
+Cumulative release. Visible release label appears only in the administrator panel footer. Removed the version badge from participant setup. Versioned icon URLs are preserved.
+
+# friction_V19
+
+Cumulative release. Role icon URLs now carry the v19 suffix; symbols remain the approved V18 plain heart and tilted spade. Participant setup shows V19 for deployment verification. Upload the entire release including public/roles and server.mjs.
+
 # friction_V18
 
 Cumulative release. Reduced role symbols to approximately 85% of their V17 size, retaining the same tile size, colours and selection border.

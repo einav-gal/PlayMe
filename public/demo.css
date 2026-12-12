@@ -36,3 +36,7 @@
 #setupPlayerNamesContainer .role-option,.name-row .role-option{background:#30223b;border:1px solid #91749c55;padding:4px;box-shadow:none}
 #setupPlayerNamesContainer .role-option[aria-pressed="true"],.name-row .role-option[aria-pressed="true"]{background:#56364b;border:1px solid #ffe0ad;box-shadow:none}
 .role-option:focus-visible{outline:2px solid #ffe0ad;outline-offset:3px}
+
+/* V17: tightly framed role symbols fill their tiles. */
+#setupPlayerNamesContainer .role-option,.name-row .role-option{padding:1px}
+.role-option img{width:100%;height:100%;object-fit:contain}
